@@ -1,6 +1,5 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
 import { formatType } from "@/lib/format";
 
@@ -9,6 +8,7 @@ type Props = {
   techs: string[];
   activeType?: string;
   activeTech?: string;
+  onChange: (next: { type?: string; tech?: string }) => void;
 };
 
 export default function ProjectFilters({
@@ -16,17 +16,8 @@ export default function ProjectFilters({
   techs,
   activeType,
   activeTech,
+  onChange,
 }: Props) {
-  const router = useRouter();
-
-  function navigate(next: { type?: string; tech?: string }) {
-    const q = new URLSearchParams();
-    if (next.type) q.set("type", next.type);
-    if (next.tech) q.set("tech", next.tech);
-    const s = q.toString();
-    router.push(s ? `/projects?${s}` : "/projects");
-  }
-
   const segments = ["", ...types];
 
   return (
@@ -46,7 +37,7 @@ export default function ProjectFilters({
                 role="tab"
                 aria-selected={active}
                 onClick={() =>
-                  navigate({ type: t || undefined, tech: activeTech })
+                  onChange({ type: t || undefined, tech: activeTech })
                 }
                 className={`relative rounded-full px-4 py-1.5 text-sm transition-colors ${
                   active
@@ -77,7 +68,7 @@ export default function ProjectFilters({
             <select
               value={activeTech ?? ""}
               onChange={(e) =>
-                navigate({
+                onChange({
                   type: activeType,
                   tech: e.target.value || undefined,
                 })

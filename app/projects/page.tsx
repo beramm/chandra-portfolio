@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
-import { getProjectsFiltered, getProjectTypes, getTechStacks } from "@/lib/db";
-import { formatType } from "@/lib/format";
-import ProjectCard from "@/components/ProjectCard";
-import ProjectFilters from "@/components/ProjectFilters";
+import { Suspense } from "react";
+import { getProjects } from "@/lib/db";
+import ProjectsBrowser from "@/components/ProjectsBrowser";
 import Reveal from "@/components/motion/Reveal";
 
 export const revalidate = 3600;
@@ -13,24 +12,11 @@ export const metadata: Metadata = {
     "All projects — websites, machine learning, AI, and app development.",
 };
 
-export default async function ProjectsPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ type?: string; tech?: string }>;
-}) {
-  const { type, tech } = await searchParams;
-  const [types, techs, projects] = await Promise.all([
-    getProjectTypes(),
-    getTechStacks(),
-    getProjectsFiltered(type, tech),
-  ]);
+export default async function ProjectsPage() {
+  const projects = await getProjects();
 
-  const activeFilters = [
-    type && `type "${formatType(type)}"`,
-    tech && `tech "${tech}"`,
-  ]
-    .filter(Boolean)
-    .join(" and ");
+  const types = [...new Set(projects.map((p) => p.type))].sort();
+  const techs = [...new Set(projects.flatMap((p) => p.tech_stack))].sort();
 
   return (
     <main className="mx-auto w-full max-w-5xl px-4 py-16">
@@ -43,36 +29,9 @@ export default async function ProjectsPage({
         </p>
       </Reveal>
 
-      {(types.length > 0 || techs.length > 0) && (
-        <Reveal delay={0.05}>
-          <div className="mt-8">
-            <ProjectFilters
-              types={types}
-              techs={techs}
-              activeType={type}
-              activeTech={tech}
-            />
-          </div>
-        </Reveal>
-      )}
-
-      {projects.length === 0 ? (
-        <Reveal delay={0.1}>
-          <p className="mt-10 text-sm text-muted-foreground">
-            {activeFilters
-              ? `No projects match ${activeFilters}.`
-              : "No projects yet."}
-          </p>
-        </Reveal>
-      ) : (
-        <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {projects.map((p, i) => (
-            <Reveal key={p.id} delay={Math.min(i, 5) * 0.08}>
-              <ProjectCard project={p} />
-            </Reveal>
-          ))}
-        </div>
-      )}
+      <Suspense>
+        <ProjectsBrowser projects={projects} types={types} techs={techs} />
+      </Suspense>
     </main>
   );
 }

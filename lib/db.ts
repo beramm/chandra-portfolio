@@ -1,5 +1,13 @@
 import { sql } from "@vercel/postgres";
 
+/** One step in a project's problem-solving timeline. */
+export type Milestone = {
+  title: string;
+  problem: string;
+  approach: string;
+  result: string;
+};
+
 export type Project = {
   id: string;
   name: string;
@@ -9,6 +17,7 @@ export type Project = {
   tech_stack: string[];
   cover_image_url: string;
   gallery_images: string[];
+  milestones: Milestone[];
   github_url: string;
   live_url: string | null;
   created_at: string;
@@ -18,6 +27,9 @@ export type Project = {
 // pg serializes string[] -> '{a,b}' for text[] params; cast is TS-only
 // (@vercel/postgres Primitive type excludes arrays).
 const asPgArray = (v: string[]) => v as unknown as string;
+
+// jsonb params go over the wire as a JSON string; the query casts to ::jsonb.
+const asJsonb = (v: unknown) => JSON.stringify(v);
 
 export type OtpCode = {
   id: string;
@@ -32,19 +44,6 @@ export type OtpCode = {
 export async function getProjects(): Promise<Project[]> {
   const { rows } = await sql<Project>`
     SELECT * FROM projects ORDER BY created_at DESC
-  `;
-  return rows;
-}
-
-export async function getProjectsFiltered(
-  type?: string,
-  tech?: string,
-): Promise<Project[]> {
-  const { rows } = await sql<Project>`
-    SELECT * FROM projects
-    WHERE (${type ?? null}::text IS NULL OR type = ${type ?? null})
-      AND (${tech ?? null}::text IS NULL OR ${tech ?? null} = ANY(tech_stack))
-    ORDER BY created_at DESC
   `;
   return rows;
 }
@@ -99,14 +98,16 @@ export async function createProject(data: {
   tech_stack: string[];
   cover_image_url: string;
   gallery_images: string[];
+  milestones: Milestone[];
   github_url: string;
   live_url: string | null;
 }): Promise<Project> {
   const { rows } = await sql<Project>`
-    INSERT INTO projects (name, slug, description, type, tech_stack, cover_image_url, gallery_images, github_url, live_url)
+    INSERT INTO projects (name, slug, description, type, tech_stack, cover_image_url, gallery_images, milestones, github_url, live_url)
     VALUES (${data.name}, ${data.slug}, ${data.description}, ${data.type},
             ${asPgArray(data.tech_stack)}, ${data.cover_image_url},
             ${asPgArray(data.gallery_images)},
+            ${asJsonb(data.milestones)}::jsonb,
             ${data.github_url}, ${data.live_url})
     RETURNING *
   `;
@@ -123,6 +124,7 @@ export async function updateProject(
     tech_stack: string[];
     cover_image_url: string;
     gallery_images: string[];
+    milestones: Milestone[];
     github_url: string;
     live_url: string | null;
   },
@@ -136,6 +138,7 @@ export async function updateProject(
         tech_stack = ${asPgArray(data.tech_stack)},
         cover_image_url = ${data.cover_image_url},
         gallery_images = ${asPgArray(data.gallery_images)},
+        milestones = ${asJsonb(data.milestones)}::jsonb,
         github_url = ${data.github_url},
         live_url = ${data.live_url},
         updated_at = now()

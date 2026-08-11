@@ -1,3 +1,5 @@
+import type { Milestone } from "@/lib/db";
+
 export type ProjectInput = {
   name: string;
   description: string;
@@ -5,9 +7,29 @@ export type ProjectInput = {
   tech_stack: string[];
   cover_image_url: string;
   gallery_images: string[];
+  milestones: Milestone[];
   github_url: string;
   live_url: string | null;
 };
+
+const MAX_MILESTONES = 12;
+
+/** Keeps ordered entries that have at least a title; trims every field. */
+function parseMilestones(raw: unknown): Milestone[] {
+  if (!Array.isArray(raw)) return [];
+  const str = (v: unknown) => (typeof v === "string" ? v.trim() : "");
+
+  return raw
+    .filter((m): m is Record<string, unknown> => typeof m === "object" && m !== null)
+    .map((m) => ({
+      title: str(m.title),
+      problem: str(m.problem),
+      approach: str(m.approach),
+      result: str(m.result),
+    }))
+    .filter((m) => m.title || m.problem || m.approach || m.result)
+    .slice(0, MAX_MILESTONES);
+}
 
 function isValidUrl(value: string): boolean {
   try {
@@ -54,6 +76,8 @@ export function parseProjectInput(
     ),
   ).slice(0, 12);
 
+  const milestones = parseMilestones(b.milestones);
+
   if (!name) return { error: "Name is required" };
   if (!description) return { error: "Description is required" };
   if (!type) return { error: "Type is required" };
@@ -69,6 +93,9 @@ export function parseProjectInput(
   if (galleryImages.some((u) => !isValidUrl(u))) {
     return { error: "Gallery image URLs must be valid URLs" };
   }
+  if (milestones.some((m) => !m.title)) {
+    return { error: "Every timeline entry needs a title" };
+  }
 
   return {
     data: {
@@ -78,6 +105,7 @@ export function parseProjectInput(
       tech_stack: techStack,
       cover_image_url: coverImageUrl,
       gallery_images: galleryImages,
+      milestones,
       github_url: githubUrl,
       live_url: liveUrl || null,
     },

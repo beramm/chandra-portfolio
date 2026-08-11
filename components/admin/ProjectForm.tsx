@@ -3,8 +3,9 @@
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import type { Project } from "@/lib/db";
+import type { Milestone, Project } from "@/lib/db";
 import TechStackInput from "@/components/admin/TechStackInput";
+import MilestonesInput from "@/components/admin/MilestonesInput";
 
 const SEED_TYPES = ["website", "ml-deep-learning", "ai", "app-development"];
 
@@ -36,6 +37,9 @@ export default function ProjectForm({
   );
   const [galleryImages, setGalleryImages] = useState<string[]>(
     project?.gallery_images ?? [],
+  );
+  const [milestones, setMilestones] = useState<Milestone[]>(
+    project?.milestones ?? [],
   );
   const [uploading, setUploading] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -100,6 +104,16 @@ export default function ProjectForm({
       return;
     }
 
+    // Server drops blank-only entries, but a filled step missing its title is
+    // a 400 — catch it here so the fix is obvious.
+    const untitled = milestones.findIndex(
+      (m) => !m.title.trim() && (m.problem || m.approach || m.result),
+    );
+    if (untitled !== -1) {
+      setError(`Timeline step ${untitled + 1} needs a title`);
+      return;
+    }
+
     setSaving(true);
     try {
       const payload = {
@@ -109,6 +123,7 @@ export default function ProjectForm({
         tech_stack: techStack,
         cover_image_url: coverImageUrl,
         gallery_images: galleryImages,
+        milestones,
         github_url: githubUrl,
         live_url: liveUrl || null,
       };
@@ -250,6 +265,14 @@ export default function ProjectForm({
       {uploading && (
         <p className="text-xs text-muted-foreground">Uploading…</p>
       )}
+
+      <fieldset className="text-sm text-muted-foreground">
+        <legend>Problem-solving timeline</legend>
+        <p className="mt-1 text-xs text-muted-foreground">
+          Ordered steps shown on the project page. Top to bottom.
+        </p>
+        <MilestonesInput value={milestones} onChange={setMilestones} />
+      </fieldset>
 
       <label className="block text-sm text-muted-foreground">
         GitHub URL *

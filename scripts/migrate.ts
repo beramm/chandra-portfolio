@@ -44,6 +44,13 @@ async function main() {
     ADD COLUMN IF NOT EXISTS gallery_images text[] NOT NULL DEFAULT '{}'
   `;
 
+  // [{ title, problem, approach, result }] — ordered case-study timeline
+  // shown on the project detail page.
+  await sql`
+    ALTER TABLE projects
+    ADD COLUMN IF NOT EXISTS milestones jsonb NOT NULL DEFAULT '[]'::jsonb
+  `;
+
   await sql`
     CREATE TABLE IF NOT EXISTS cvs (
       id uuid PRIMARY KEY DEFAULT gen_random_uuid(),

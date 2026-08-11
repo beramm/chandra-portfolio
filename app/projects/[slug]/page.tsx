@@ -5,6 +5,7 @@ import { getProjectBySlug } from "@/lib/db";
 import { formatType } from "@/lib/format";
 import Reveal from "@/components/motion/Reveal";
 import ImageCarousel from "@/components/ImageCarousel";
+import ProjectTimeline from "@/components/ProjectTimeline";
 
 export const revalidate = 3600;
 
@@ -40,8 +41,10 @@ export default async function ProjectDetailPage({ params }: Props) {
   });
 
   return (
-    <main className="mx-auto w-full max-w-3xl px-4 py-16">
-      <Reveal>
+    // Wider than the reading column so the timeline can pin its step list in
+    // the left gutter; every block still shares one centred 3xl text column.
+    <main className="mx-auto w-full max-w-6xl px-4 py-16">
+      <Reveal className="mx-auto max-w-3xl">
         <Link
           href="/projects"
           className="text-sm text-muted-foreground transition-colors hover:text-foreground"
@@ -73,21 +76,21 @@ export default async function ProjectDetailPage({ params }: Props) {
       </Reveal>
 
       {images.length > 0 && (
-        <Reveal delay={0.1}>
+        <Reveal delay={0.1} className="mx-auto max-w-3xl">
           <div className="mt-8">
             <ImageCarousel images={images} alt={project.name} />
           </div>
         </Reveal>
       )}
 
-      <Reveal delay={0.15}>
+      <Reveal delay={0.15} className="mx-auto max-w-3xl">
         <div className="mt-8 whitespace-pre-line leading-relaxed text-foreground/90">
           {project.description}
         </div>
       </Reveal>
 
-      <Reveal delay={0.2}>
-        <div className="mt-10 flex flex-wrap gap-3">
+      <Reveal delay={0.2} className="mx-auto max-w-3xl">
+        <div className="mt-8 flex flex-wrap gap-3">
           <a
             href={project.github_url}
             target="_blank"
@@ -108,6 +111,12 @@ export default async function ProjectDetailPage({ params }: Props) {
           )}
         </div>
       </Reveal>
+
+      {project.milestones.length > 0 && (
+        <div className="mt-16 border-t border-border pt-12">
+          <ProjectTimeline milestones={project.milestones} />
+        </div>
+      )}
     </main>
   );
 }
