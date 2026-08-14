@@ -84,7 +84,9 @@ export default async function ProjectDetailPage({ params }: Props) {
       )}
 
       <Reveal delay={0.15} className="mx-auto max-w-3xl">
-        <div className="mt-8 whitespace-pre-line leading-relaxed text-foreground/90">
+        {/* Same 68ch measure the timeline uses, so both blocks read at one
+            rhythm. Left edges are unaffected — this caps the ragged edge. */}
+        <div className="mt-8 max-w-[68ch] whitespace-pre-line leading-relaxed text-foreground/90">
           {project.description}
         </div>
       </Reveal>

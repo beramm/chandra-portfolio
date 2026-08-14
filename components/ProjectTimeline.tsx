@@ -23,32 +23,32 @@ export default function ProjectTimeline({
   const [active, setActive] = useState(0);
   const entriesRef = useRef<(HTMLLIElement | null)[]>([]);
 
-  // Drives the pinned step list. Band sits in the upper third of the viewport,
-  // so the highlight changes as an entry reaches reading position.
+  // Drives the pinned step list: the active entry is the last one whose top
+  // edge has passed the reading line. Position, not intersectionRatio —
+  // ratio is normalised by target height, so a short entry outscores a tall
+  // one occupying the same band and the highlight runs ahead of the reader.
   useEffect(() => {
-    const nodes = entriesRef.current.filter(Boolean) as HTMLLIElement[];
-    if (nodes.length === 0) return;
+    const readingLine = () => window.innerHeight * 0.3;
 
-    const seen = new Map<Element, number>();
-    const observer = new IntersectionObserver(
-      (records) => {
-        for (const r of records) seen.set(r.target, r.intersectionRatio);
-        let best = 0;
-        let bestRatio = -1;
-        nodes.forEach((node, i) => {
-          const ratio = seen.get(node) ?? 0;
-          if (ratio > bestRatio) {
-            bestRatio = ratio;
-            best = i;
-          }
-        });
-        if (bestRatio > 0) setActive(best);
-      },
-      { rootMargin: "-15% 0px -55% 0px", threshold: [0, 0.25, 0.5, 1] }
-    );
+    const sync = () => {
+      const nodes = entriesRef.current.filter(Boolean) as HTMLLIElement[];
+      if (nodes.length === 0) return;
 
-    nodes.forEach((n) => observer.observe(n));
-    return () => observer.disconnect();
+      const line = readingLine();
+      let next = 0;
+      nodes.forEach((node, i) => {
+        if (node.getBoundingClientRect().top <= line) next = i;
+      });
+      setActive(next);
+    };
+
+    sync();
+    window.addEventListener("scroll", sync, { passive: true });
+    window.addEventListener("resize", sync);
+    return () => {
+      window.removeEventListener("scroll", sync);
+      window.removeEventListener("resize", sync);
+    };
   }, [milestones.length]);
 
   if (milestones.length === 0) return null;
@@ -56,8 +56,13 @@ export default function ProjectTimeline({
   const spring = { type: "spring" as const, bounce: 0, duration: 0.4 };
 
   // Micro-labels: at this text length, unlabelled paragraphs read as one wall.
-  const labelClass =
-    "font-mono text-[0.625rem] uppercase tracking-[0.18em] text-muted-foreground";
+  // Colour is passed per-use, never appended — two colour utilities on one
+  // element resolve by stylesheet order, not by class-string order.
+  const labelBase = "font-mono text-[0.625rem] uppercase tracking-[0.18em]";
+
+  // One shared measure. The description block above uses the same token, so
+  // the two read at the same rhythm by construction rather than by coincidence.
+  const measure = "max-w-[68ch]";
 
   const item: Variants = {
     hidden: reduced ? { opacity: 0 } : { opacity: 0, y: 16 },
@@ -102,7 +107,7 @@ export default function ProjectTimeline({
         >
           How I solved it
         </h2>
-        <p className="mt-2 text-sm text-muted-foreground">
+        <p className={`mt-2 text-sm text-muted-foreground ${measure}`}>
           The problems that actually took work, in the order I hit them.
         </p>
       </motion.header>
@@ -112,23 +117,33 @@ export default function ProjectTimeline({
         aria-label="Timeline steps"
         className="hidden w-full max-w-[11rem] lg:sticky lg:top-24 lg:col-start-1 lg:row-start-2 lg:mt-10 lg:block lg:self-start lg:justify-self-end"
       >
-        <ol className="border-l border-border">
+        <ol className="relative border-l border-border">
           {milestones.map((m, i) => {
             const on = i === active;
             return (
-              <li key={`nav-${i}`}>
+              <li key={`nav-${i}`} className="relative">
+                {/* Shared-layout marker: slides between steps instead of
+                    cutting, so the highlight reads as one object moving. */}
+                {on && (
+                  <motion.span
+                    aria-hidden
+                    layoutId="timeline-marker"
+                    transition={reduced ? { duration: 0 } : spring}
+                    className="absolute -left-px top-0 h-full w-0.5 bg-accent"
+                  />
+                )}
                 <a
                   href={`#${stepId(i)}`}
                   aria-current={on ? "step" : undefined}
-                  className={`-ml-px flex gap-3 border-l-2 py-2.5 pl-4 text-sm transition-colors duration-200 ${
+                  className={`flex gap-3 py-2.5 pl-4 text-sm transition-colors duration-200 active:opacity-60 ${
                     on
-                      ? "border-accent text-foreground"
-                      : "border-transparent text-muted-foreground hover:text-foreground"
+                      ? "text-foreground"
+                      : "text-muted-foreground hover:text-foreground"
                   }`}
                 >
                   <span
                     className={`font-mono text-xs tabular-nums ${
-                      on ? "text-accent" : "text-muted-foreground/70"
+                      on ? "text-accent" : "text-muted-foreground"
                     }`}
                   >
                     {String(i + 1).padStart(2, "0")}
@@ -174,22 +189,28 @@ export default function ProjectTimeline({
                 />
               )}
 
-              <span className="relative z-10 flex h-8 w-8 items-center justify-center rounded-full border border-border bg-background font-mono text-xs tabular-nums text-accent lg:hidden">
+              {/* Decorative: the <ol> already conveys position, and the
+                  numeral would otherwise be read out before every heading. */}
+              <span
+                aria-hidden
+                className="relative z-10 flex h-8 w-8 items-center justify-center rounded-full border border-border bg-background font-mono text-xs tabular-nums text-accent lg:hidden"
+              >
                 {String(i + 1).padStart(2, "0")}
               </span>
 
               <div className="min-w-0 pt-0.5 lg:pt-0">
                 <h3 className="font-heading text-lg font-semibold leading-snug tracking-[-0.01em] sm:text-xl">
-                  <span className="mr-2 hidden font-mono text-xs tabular-nums text-accent lg:inline">
-                    {String(i + 1).padStart(2, "0")}
-                  </span>
                   {m.title}
                 </h3>
 
                 {m.problem && (
                   <div className="mt-4">
-                    <p className={labelClass}>Problem</p>
-                    <p className="mt-1.5 text-[0.9375rem] leading-relaxed text-muted-foreground">
+                    <p className={`${labelBase} text-muted-foreground`}>
+                      Problem
+                    </p>
+                    <p
+                      className={`mt-1.5 text-[0.9375rem] leading-relaxed text-muted-foreground ${measure}`}
+                    >
                       {m.problem}
                     </p>
                   </div>
@@ -197,17 +218,26 @@ export default function ProjectTimeline({
 
                 {m.approach && (
                   <div className="mt-4">
-                    <p className={labelClass}>Approach</p>
-                    <p className="mt-1.5 text-[0.9375rem] leading-relaxed text-foreground/90">
+                    <p className={`${labelBase} text-muted-foreground`}>
+                      Approach
+                    </p>
+                    <p
+                      className={`mt-1.5 text-[0.9375rem] leading-relaxed text-foreground/90 ${measure}`}
+                    >
                       {m.approach}
                     </p>
                   </div>
                 )}
 
+                {/* The outcome is the point of the entry, so it gets its own
+                    surface, a heavier fill in dark (6% of accent is invisible
+                    on near-black), and a size step above body copy. */}
                 {m.result && (
-                  <div className="mt-5 border-l-2 border-accent bg-accent/[0.06] py-3 pl-4 pr-4">
-                    <p className={`${labelClass} text-accent`}>Result</p>
-                    <p className="mt-1.5 text-[0.9375rem] font-medium leading-relaxed tabular-nums text-foreground">
+                  <div
+                    className={`mt-6 border-l-2 border-accent bg-accent/[0.07] py-3.5 pl-4 pr-4 dark:bg-accent/[0.14] ${measure}`}
+                  >
+                    <p className={`${labelBase} text-accent`}>Result</p>
+                    <p className="mt-2 text-base font-medium leading-relaxed tabular-nums text-foreground">
                       {m.result}
                     </p>
                   </div>
