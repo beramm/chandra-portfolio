@@ -10,7 +10,7 @@ const links = [
   { href: "/about", label: "About" },
 ];
 
-export default function Nav() {
+export default function Nav({ cvUrl }: { cvUrl?: string | null }) {
   const pathname = usePathname();
   if (pathname.startsWith("/admin")) return null;
 
@@ -38,6 +38,17 @@ export default function Nav() {
               </Link>
             );
           })}
+          {cvUrl && (
+            <a
+              href={`${cvUrl}?download=1`}
+              aria-label="Download CV"
+              className="whitespace-nowrap rounded px-2 py-1 text-sm text-muted-foreground transition-colors hover:text-foreground sm:px-3"
+            >
+              {/* Full label wraps and overflows the bar under 640px. */}
+              <span className="sm:hidden">CV</span>
+              <span className="hidden sm:inline">Download CV</span>
+            </a>
+          )}
           <ThemeToggle />
         </div>
       </nav>

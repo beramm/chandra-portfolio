@@ -13,6 +13,8 @@ export type Project = {
   name: string;
   slug: string;
   description: string;
+  /** Short homepage pitch; falls back to `description` when empty. */
+  tldr: string;
   type: string;
   tech_stack: string[];
   cover_image_url: string;
@@ -20,6 +22,8 @@ export type Project = {
   milestones: Milestone[];
   github_url: string;
   live_url: string | null;
+  /** Lower shows first on the homepage; null = not featured. */
+  featured_rank: number | null;
   created_at: string;
   updated_at: string;
 };
@@ -50,7 +54,9 @@ export async function getProjects(): Promise<Project[]> {
 
 export async function getFeaturedProjects(limit = 3): Promise<Project[]> {
   const { rows } = await sql<Project>`
-    SELECT * FROM projects ORDER BY created_at DESC LIMIT ${limit}
+    SELECT * FROM projects
+    ORDER BY featured_rank IS NULL, featured_rank, created_at DESC
+    LIMIT ${limit}
   `;
   return rows;
 }
@@ -76,6 +82,17 @@ export async function getProjectTypes(): Promise<string[]> {
   return rows.map((r) => r.type);
 }
 
+/** Distinct tech across all projects, most-used first. */
+export async function getTechStacksByUsage(): Promise<string[]> {
+  const { rows } = await sql<{ tech: string }>`
+    SELECT unnest(tech_stack) AS tech
+    FROM projects
+    GROUP BY 1
+    ORDER BY count(*) DESC, tech
+  `;
+  return rows.map((r) => r.tech);
+}
+
 export async function getTechStacks(): Promise<string[]> {
   const { rows } = await sql<{ tech: string }>`
     SELECT DISTINCT unnest(tech_stack) AS tech FROM projects ORDER BY tech
@@ -94,6 +111,7 @@ export async function createProject(data: {
   name: string;
   slug: string;
   description: string;
+  tldr: string;
   type: string;
   tech_stack: string[];
   cover_image_url: string;
@@ -101,14 +119,15 @@ export async function createProject(data: {
   milestones: Milestone[];
   github_url: string;
   live_url: string | null;
+  featured_rank: number | null;
 }): Promise<Project> {
   const { rows } = await sql<Project>`
-    INSERT INTO projects (name, slug, description, type, tech_stack, cover_image_url, gallery_images, milestones, github_url, live_url)
-    VALUES (${data.name}, ${data.slug}, ${data.description}, ${data.type},
+    INSERT INTO projects (name, slug, description, tldr, type, tech_stack, cover_image_url, gallery_images, milestones, github_url, live_url, featured_rank)
+    VALUES (${data.name}, ${data.slug}, ${data.description}, ${data.tldr}, ${data.type},
             ${asPgArray(data.tech_stack)}, ${data.cover_image_url},
             ${asPgArray(data.gallery_images)},
             ${asJsonb(data.milestones)}::jsonb,
-            ${data.github_url}, ${data.live_url})
+            ${data.github_url}, ${data.live_url}, ${data.featured_rank})
     RETURNING *
   `;
   return rows[0];
@@ -120,6 +139,7 @@ export async function updateProject(
     name: string;
     slug: string;
     description: string;
+    tldr: string;
     type: string;
     tech_stack: string[];
     cover_image_url: string;
@@ -127,6 +147,7 @@ export async function updateProject(
     milestones: Milestone[];
     github_url: string;
     live_url: string | null;
+    featured_rank: number | null;
   },
 ): Promise<Project | null> {
   const { rows } = await sql<Project>`
@@ -134,6 +155,7 @@ export async function updateProject(
     SET name = ${data.name},
         slug = ${data.slug},
         description = ${data.description},
+        tldr = ${data.tldr},
         type = ${data.type},
         tech_stack = ${asPgArray(data.tech_stack)},
         cover_image_url = ${data.cover_image_url},
@@ -141,6 +163,7 @@ export async function updateProject(
         milestones = ${asJsonb(data.milestones)}::jsonb,
         github_url = ${data.github_url},
         live_url = ${data.live_url},
+        featured_rank = ${data.featured_rank},
         updated_at = now()
     WHERE id = ${id}
     RETURNING *

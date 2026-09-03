@@ -51,6 +51,19 @@ async function main() {
     ADD COLUMN IF NOT EXISTS milestones jsonb NOT NULL DEFAULT '[]'::jsonb
   `;
 
+  // Short homepage pitch, separate from the longer `description` shown on the
+  // project page and the /projects cards.
+  await sql`
+    ALTER TABLE projects
+    ADD COLUMN IF NOT EXISTS tldr text NOT NULL DEFAULT ''
+  `;
+
+  // Manual homepage curation: lower rank shows first, NULL = not featured.
+  await sql`
+    ALTER TABLE projects
+    ADD COLUMN IF NOT EXISTS featured_rank int
+  `;
+
   await sql`
     CREATE TABLE IF NOT EXISTS cvs (
       id uuid PRIMARY KEY DEFAULT gen_random_uuid(),

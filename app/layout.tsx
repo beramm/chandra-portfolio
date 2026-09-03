@@ -3,6 +3,7 @@ import { Space_Grotesk, Archivo } from "next/font/google";
 import { ThemeProvider } from "next-themes";
 import "./globals.css";
 import Nav from "@/components/Nav";
+import { getActiveCv } from "@/lib/db";
 import Footer from "@/components/Footer";
 import SplashScreen from "@/components/SplashScreen";
 
@@ -35,11 +36,13 @@ export const metadata: Metadata = {
     "AI Engineer in Bali, Indonesia — LLM systems on Gemini, deep learning, computer vision, and full-stack development.",
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const cv = await getActiveCv();
+
   return (
     <html
       lang="en"
@@ -56,7 +59,7 @@ export default function RootLayout({
           >
             Skip to content
           </a>
-          <Nav />
+          <Nav cvUrl={cv?.url ?? null} />
           <div id="main" className="flex-1">
             {children}
           </div>

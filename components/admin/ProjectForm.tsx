@@ -25,6 +25,7 @@ export default function ProjectForm({
 
   const [name, setName] = useState(project?.name ?? "");
   const [description, setDescription] = useState(project?.description ?? "");
+  const [tldr, setTldr] = useState(project?.tldr ?? "");
   const [type, setType] = useState(project?.type ?? "");
   const [customType, setCustomType] = useState("");
   const [techStack, setTechStack] = useState<string[]>(
@@ -40,6 +41,9 @@ export default function ProjectForm({
   );
   const [milestones, setMilestones] = useState<Milestone[]>(
     project?.milestones ?? [],
+  );
+  const [featuredRank, setFeaturedRank] = useState(
+    project?.featured_rank != null ? String(project.featured_rank) : "",
   );
   const [uploading, setUploading] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -119,6 +123,7 @@ export default function ProjectForm({
       const payload = {
         name,
         description,
+        tldr,
         type: effectiveType,
         tech_stack: techStack,
         cover_image_url: coverImageUrl,
@@ -126,6 +131,7 @@ export default function ProjectForm({
         milestones,
         github_url: githubUrl,
         live_url: liveUrl || null,
+        featured_rank: featuredRank.trim() === "" ? null : Number(featuredRank),
       };
       const res = await fetch(
         isEdit ? `/api/projects/${project!.id}` : "/api/projects",
@@ -170,6 +176,22 @@ export default function ProjectForm({
           onChange={(e) => setDescription(e.target.value)}
           className={inputClass}
         />
+      </label>
+
+      <label className="block text-sm text-muted-foreground">
+        TLDR (homepage summary)
+        <textarea
+          rows={3}
+          maxLength={300}
+          value={tldr}
+          onChange={(e) => setTldr(e.target.value)}
+          placeholder="One or two lines a recruiter can read in five seconds"
+          className={inputClass}
+        />
+        <span className="mt-1 block text-xs text-muted-foreground">
+          Shown on the homepage featured rows. {300 - tldr.length} characters
+          left. Blank falls back to the description.
+        </span>
       </label>
 
       <fieldset className="text-sm text-muted-foreground">
@@ -295,6 +317,23 @@ export default function ProjectForm({
           placeholder="https://example.com"
           className={inputClass}
         />
+      </label>
+
+      <label className="block text-sm text-muted-foreground">
+        Featured rank (optional)
+        <input
+          type="number"
+          min={1}
+          max={99}
+          value={featuredRank}
+          onChange={(e) => setFeaturedRank(e.target.value)}
+          placeholder="1 = first on the homepage; blank = not featured"
+          className={inputClass}
+        />
+        <span className="mt-1 block text-xs text-muted-foreground">
+          The homepage shows the three lowest ranks. Leave blank to keep a
+          project off it.
+        </span>
       </label>
 
       {error && <p className="text-sm text-red-500">{error}</p>}

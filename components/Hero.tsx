@@ -16,7 +16,7 @@ const item: Variants = {
   show: { y: 0, transition: { duration: 0.5, ease: "easeOut" } },
 };
 
-export default function Hero({ cvUrl }: { cvUrl?: string | null }) {
+export default function Hero() {
   const reduced = useReducedMotion();
 
   return (
@@ -39,36 +39,17 @@ export default function Hero({ cvUrl }: { cvUrl?: string | null }) {
         variants={item}
         className="mt-4 max-w-xl text-lg text-muted-foreground"
       >
-        AI Engineer building LLM-powered products, real-time Gemini systems,
-        deep learning for computer vision, and full-stack apps on Google Cloud.
+        TensorFlow Developer certified AI Engineer building LLM-powered
+        products, real-time Gemini systems, deep learning for computer vision,
+        and full-stack apps on Google Cloud.
       </motion.p>
-      <motion.div variants={item} className="mt-8 flex gap-3">
+      <motion.div variants={item} className="mt-8">
         <Link
           href="/projects"
-          className="rounded bg-accent px-5 py-2.5 text-sm font-medium text-on-accent transition-opacity hover:opacity-90"
+          className="inline-block rounded bg-accent px-6 py-3 text-sm font-medium text-on-accent transition-opacity hover:opacity-90"
         >
           View projects
         </Link>
-        <a
-          href="#contact"
-          onClick={(e) => {
-            e.preventDefault();
-            document
-              .getElementById("contact")
-              ?.scrollIntoView({ behavior: "smooth" });
-          }}
-          className="rounded border border-border px-5 py-2.5 text-sm transition-colors hover:border-accent"
-        >
-          Contact
-        </a>
-        {cvUrl && (
-          <a
-            href={`${cvUrl}?download=1`}
-            className="rounded border border-border px-5 py-2.5 text-sm transition-colors hover:border-accent"
-          >
-            Download CV
-          </a>
-        )}
       </motion.div>
     </motion.section>
   );

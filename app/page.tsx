@@ -1,35 +1,21 @@
 import Link from "next/link";
-import { getActiveCv, getFeaturedProjects } from "@/lib/db";
+import { getFeaturedProjects, getTechStacksByUsage } from "@/lib/db";
 import Hero from "@/components/Hero";
-import ProjectCarousel from "@/components/ProjectCarousel";
+import FeaturedProjectRow from "@/components/FeaturedProjectRow";
 import Reveal from "@/components/motion/Reveal";
 import { bio, experience, highlights } from "@/content/about";
 
 export const revalidate = 3600;
 
-const skills = [
-  "Gemini API",
-  "LLM Workflows",
-  "TensorFlow",
-  "Deep Learning",
-  "Python",
-  "FastAPI",
-  "Golang",
-  "Next.js",
-  "Swift / SwiftUI",
-  "PostgreSQL",
-  "GCP",
-];
-
 export default async function HomePage() {
-  const [featured, cv] = await Promise.all([
-    getFeaturedProjects(8),
-    getActiveCv(),
+  const [featured, skills] = await Promise.all([
+    getFeaturedProjects(3),
+    getTechStacksByUsage(),
   ]);
 
   return (
     <main>
-      <Hero cvUrl={cv?.url ?? null} />
+      <Hero />
 
       <section className="mx-auto w-full max-w-5xl px-4 py-16">
         <Reveal>
@@ -52,9 +38,17 @@ export default async function HomePage() {
             </p>
           </Reveal>
         ) : (
-          <Reveal delay={0.1} className="mt-6">
-            <ProjectCarousel projects={featured} />
-          </Reveal>
+          <div className="mt-12 space-y-24 md:mt-16 md:space-y-32">
+            {featured.map((p, i) => (
+              <Reveal key={p.id} delay={0.05}>
+                <FeaturedProjectRow
+                  project={p}
+                  flip={i % 2 === 1}
+                  eager={i === 0}
+                />
+              </Reveal>
+            ))}
+          </div>
         )}
       </section>
 
@@ -111,25 +105,27 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <section className="mx-auto w-full max-w-5xl px-4 py-16">
-        <Reveal>
-          <h2 className="font-heading text-2xl font-semibold">Stack</h2>
-        </Reveal>
-        <Reveal delay={0.1}>
-          <ul className="mt-6 flex flex-wrap gap-2">
-            {skills.map((s) => (
-              <li key={s}>
-                <Link
-                  href={`/projects?tech=${encodeURIComponent(s)}`}
-                  className="inline-block rounded-full border border-border px-3 py-1 text-sm text-muted-foreground transition-colors hover:border-accent hover:text-foreground"
-                >
-                  {s}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </Reveal>
-      </section>
+      {skills.length > 0 && (
+        <section className="mx-auto w-full max-w-5xl px-4 py-16">
+          <Reveal>
+            <h2 className="font-heading text-2xl font-semibold">Stack</h2>
+          </Reveal>
+          <Reveal delay={0.1}>
+            <ul className="mt-6 flex flex-wrap gap-2">
+              {skills.map((s) => (
+                <li key={s}>
+                  <Link
+                    href={`/projects?tech=${encodeURIComponent(s)}`}
+                    className="inline-block rounded-full border border-border px-3 py-1 text-sm text-muted-foreground transition-colors hover:border-accent hover:text-foreground"
+                  >
+                    {s}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </Reveal>
+        </section>
+      )}
 
       <section
         id="contact"
