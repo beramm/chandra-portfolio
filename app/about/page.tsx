@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
+import "../about.css";
 import Reveal from "@/components/motion/Reveal";
+import RevealItem from "@/components/home/RevealItem";
 import {
   bio,
   education,
@@ -11,105 +13,148 @@ import {
 export const metadata: Metadata = {
   title: "About",
   description:
-    "AI Engineer from Bali, Indonesia — LLM systems, deep learning, and full-stack development.",
+    "AI Engineer from Bali, Indonesia. LLM systems, deep learning, and full-stack development.",
 };
+
+/** One row of the shared flow spine. Experience and Education render the same
+ *  shape of data, so they render through the same component. */
+function FlowRow({
+  index,
+  count,
+  period,
+  title,
+  org,
+  points,
+  delay = 0,
+}: {
+  index: number;
+  count: number;
+  period: string;
+  title: string;
+  org: string;
+  points: string[];
+  delay?: number;
+}) {
+  return (
+    <RevealItem className="flow-item" delay={delay}>
+      {/* Decorative: the <ol> already conveys position. */}
+      <span className="flow-dot" aria-hidden>
+        {String(count - index).padStart(2, "0")}
+      </span>
+      <div>
+        <div className="flow-body">
+          <div className="flow-role">
+            <h3>{title}</h3>
+            <span className="flow-org">{org}</span>
+          </div>
+          <span className="flow-period">{period}</span>
+        </div>
+        <ul className="flow-points">
+          {points.map((p) => (
+            <li key={p}>{p}</li>
+          ))}
+        </ul>
+      </div>
+    </RevealItem>
+  );
+}
 
 export default function AboutPage() {
   return (
-    <main className="mx-auto w-full max-w-3xl px-4 py-16">
-      <Reveal>
-        <h1 className="font-heading text-3xl font-bold tracking-tight">
-          About
-        </h1>
-        <div className="mt-6 space-y-4 leading-relaxed text-foreground/90">
-          {bio.map((p) => (
-            <p key={p.slice(0, 24)}>{p}</p>
-          ))}
-        </div>
-      </Reveal>
-
-      <section className="mt-14">
-        <Reveal>
-          <h2 className="font-heading text-2xl font-semibold">Experience</h2>
+    <>
+      <header className="about-head">
+        <Reveal className="about-reveal">
+          <span className="sec-eyebrow">Denpasar, Bali / AI Engineer</span>
+          <h1>About</h1>
+          <div className="about-bio">
+            {bio.map((p) => (
+              <p key={p.slice(0, 24)}>{p}</p>
+            ))}
+          </div>
         </Reveal>
-        <ol className="mt-6 space-y-8 border-l border-border pl-6">
+      </header>
+
+      <hr className="rule" />
+
+      <section className="about-sec" aria-labelledby="about-experience">
+        <Reveal className="about-reveal">
+          <div className="sec-head">
+            <h2 id="about-experience">Experience</h2>
+          </div>
+        </Reveal>
+        <ol className="flow">
           {experience.map((e, i) => (
-            <Reveal key={e.org + e.period} delay={i * 0.08}>
-              <li className="relative">
-                <span
-                  aria-hidden
-                  className="absolute -left-[1.85rem] top-1.5 h-2.5 w-2.5 rounded-full bg-accent"
-                />
-                <p className="text-xs uppercase tracking-wide text-muted-foreground">
-                  {e.period}
-                </p>
-                <h3 className="mt-1 font-heading font-semibold">
-                  {e.title} · {e.org}
-                </h3>
-                <ul className="mt-2 list-disc space-y-1 pl-4 text-sm text-muted-foreground">
-                  {e.points.map((p) => (
-                    <li key={p}>{p}</li>
-                  ))}
-                </ul>
-              </li>
-            </Reveal>
+            <FlowRow
+              key={e.org + e.period}
+              index={i}
+              count={experience.length}
+              period={e.period}
+              title={e.title}
+              org={e.org}
+              points={e.points}
+              delay={Math.min(i * 0.06, 0.3)}
+            />
           ))}
         </ol>
       </section>
 
-      <section className="mt-14">
-        <Reveal>
-          <h2 className="font-heading text-2xl font-semibold">Education</h2>
-          <div className="mt-6 rounded-lg border border-border bg-card p-5">
-            <p className="text-xs uppercase tracking-wide text-muted-foreground">
-              {education.period}
-            </p>
-            <h3 className="mt-1 font-heading font-semibold">
-              {education.title}
-            </h3>
-            <p className="text-sm text-muted-foreground">{education.org}</p>
-            <ul className="mt-3 list-disc space-y-1 pl-4 text-sm text-muted-foreground">
-              {education.points.map((p) => (
-                <li key={p}>{p}</li>
-              ))}
-            </ul>
+      <hr className="rule" />
+
+      {/* Education used to be the only card on the page and read as an orphan.
+          It is the same kind of record as an Experience row, so it renders on
+          the same spine rather than in a box of its own. */}
+      <section className="about-sec" aria-labelledby="about-education">
+        <Reveal className="about-reveal">
+          <div className="sec-head">
+            <h2 id="about-education">Education</h2>
           </div>
         </Reveal>
+        <ol className="flow">
+          <FlowRow
+            index={0}
+            count={1}
+            period={education.period}
+            title={education.title}
+            org={education.org}
+            points={education.points}
+          />
+        </ol>
       </section>
 
-      <section className="mt-14">
-        <Reveal>
-          <h2 className="font-heading text-2xl font-semibold">Highlights</h2>
-          <ul className="mt-6 space-y-2">
-            {highlights.map((h) => (
-              <li key={h} className="flex items-start gap-2 text-sm">
-                <span aria-hidden className="mt-0.5 text-accent">
-                  ★
+      <hr className="rule" />
+
+      <section className="about-sec" aria-labelledby="about-highlights">
+        <Reveal className="about-reveal">
+          <div className="sec-head">
+            <h2 id="about-highlights">Highlights</h2>
+          </div>
+          <ol className="about-highlights">
+            {highlights.map((h, i) => (
+              <li key={h} className="about-highlight">
+                <span className="about-highlight-index" aria-hidden>
+                  {String(i + 1).padStart(2, "0")}
                 </span>
-                <span className="text-foreground/90">{h}</span>
+                <p>{h}</p>
               </li>
             ))}
-          </ul>
+          </ol>
         </Reveal>
       </section>
 
-      <section className="mt-14">
-        <Reveal>
-          <h2 className="font-heading text-2xl font-semibold">Skills</h2>
-          <div className="mt-6 space-y-5">
+      <hr className="rule" />
+
+      <section className="about-sec" aria-labelledby="about-skills">
+        <Reveal className="about-reveal">
+          <div className="sec-head">
+            <h2 id="about-skills">Skills</h2>
+          </div>
+          <div className="about-skills">
             {skillGroups.map((g) => (
               <div key={g.label}>
-                <h3 className="text-sm font-medium text-muted-foreground">
-                  {g.label}
-                </h3>
-                <ul className="mt-2 flex flex-wrap gap-2">
+                <h3 className="about-skill-label">{g.label}</h3>
+                <ul className="about-skill-list">
                   {g.items.map((s) => (
-                    <li
-                      key={s}
-                      className="rounded-full border border-border px-3 py-1 text-sm text-muted-foreground"
-                    >
-                      {s}
-                    </li>
+                    <li key={s}>{s}</li>
                   ))}
                 </ul>
               </div>
@@ -117,6 +162,8 @@ export default function AboutPage() {
           </div>
         </Reveal>
       </section>
-    </main>
+
+      <hr className="rule" />
+    </>
   );
 }

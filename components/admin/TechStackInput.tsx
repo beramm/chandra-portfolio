@@ -17,18 +17,25 @@ type Props = {
   value: string[];
   onChange: (value: string[]) => void;
   suggestions?: string[];
+  /** Overrides the built-in tech seed list — used to reuse this picker for other tag sets (e.g. project types). */
+  seed?: string[];
+  addLabel?: string;
+  addPlaceholder?: string;
 };
 
 export default function TechStackInput({
   value,
   onChange,
   suggestions = [],
+  seed = SEED_TECH,
+  addLabel = "+ add new",
+  addPlaceholder = "new tech name, press Enter",
 }: Props) {
   const [adding, setAdding] = useState(false);
   const [draft, setDraft] = useState("");
   const [custom, setCustom] = useState<string[]>([]);
 
-  const options = Array.from(new Set([...SEED_TECH, ...suggestions, ...custom]));
+  const options = Array.from(new Set([...seed, ...suggestions, ...custom]));
 
   function toggle(tech: string) {
     if (value.includes(tech)) {
@@ -88,7 +95,7 @@ export default function TechStackInput({
             onClick={() => setAdding(true)}
             className="rounded-full border border-dashed border-border px-3 py-1 text-xs text-muted-foreground transition-colors hover:border-accent hover:text-foreground"
           >
-            + add new
+            {addLabel}
           </button>
         )}
       </div>
@@ -99,7 +106,7 @@ export default function TechStackInput({
           onChange={(e) => setDraft(e.target.value)}
           onKeyDown={handleKeyDown}
           onBlur={commitDraft}
-          placeholder="new tech name, press Enter"
+          placeholder={addPlaceholder}
           className="mt-2 w-full rounded border border-border bg-card px-3 py-2 text-foreground outline-none focus:border-accent"
         />
       )}

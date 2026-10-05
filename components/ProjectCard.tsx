@@ -1,12 +1,24 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { Project } from "@/lib/db";
-import { formatType } from "@/lib/format";
 
+/** Tech entries shown beside the title before the rest roll into a `+n`.
+ *  Two, because the caption is one line and the title takes the rest of it. */
+const TECH_CAP = 2;
+
+/**
+ * The index card: a plate on the paper, not a boxed tile. No border, no
+ * texture, no radius on the card itself; the image floats and the caption does
+ * the framing. The only surface is the panel that fades in on hover.
+ *
+ * The thumbnail keeps `object-fit: contain` inside a 4/3 plate, so a poster
+ * that is not exactly 4/3 letterboxes against the page paper rather than
+ * against a visible frame, and nothing is ever cropped (design system §6).
+ */
 export default function ProjectCard({
   project,
   eager = false,
-  sizes = "(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw",
+  sizes = "(max-width: 880px) 100vw, 33vw",
   tabbable = true,
 }: {
   project: Project;
@@ -14,60 +26,61 @@ export default function ProjectCard({
   sizes?: string;
   tabbable?: boolean;
 }) {
+  const shown = project.tech_stack.slice(0, TECH_CAP);
+  const extra = project.tech_stack.length - shown.length;
+  const tech = extra > 0 ? [...shown, `+${extra}`].join(", ") : shown.join(", ");
+
   return (
+    // one link per card, so focus lands once
     <Link
       href={`/projects/${project.slug}`}
       draggable={false}
       tabIndex={tabbable ? undefined : -1}
-      className="group overflow-hidden rounded-lg border border-border bg-card transition-colors hover:border-accent"
+      className="px-card"
     >
-      <div className="relative aspect-[16/10] overflow-hidden bg-muted">
+      <div className={`px-thumb${project.cover_image_url ? "" : " is-empty"}`}>
         {project.cover_image_url ? (
           <Image
             src={project.cover_image_url}
-            alt={project.name}
+            alt=""
             fill
             priority={eager}
             draggable={false}
             sizes={sizes}
-            className="object-cover transition-transform duration-500 group-hover:scale-105"
           />
         ) : (
-          <div className="flex h-full items-center justify-center font-heading text-3xl text-muted-foreground">
-            {project.name.charAt(0).toUpperCase()}
-          </div>
+          <>
+            <span>Picture /</span>
+            <span>Thumbnail</span>
+          </>
         )}
       </div>
-      <div className="p-4">
-        <div className="flex items-center justify-between gap-2">
-          <h3 className="truncate font-heading font-semibold">
-            {project.name}
-          </h3>
-          <span className="shrink-0 rounded-full bg-muted px-2 py-0.5 text-xs text-muted-foreground">
-            {formatType(project.type)}
-          </span>
-        </div>
-        <p className="mt-2 line-clamp-2 text-sm text-muted-foreground">
-          {project.description}
-        </p>
-        {project.tech_stack.length > 0 && (
-          <div className="mt-3 flex flex-wrap gap-1.5">
-            {project.tech_stack.slice(0, 4).map((t) => (
-              <span
-                key={t}
-                className="rounded-full border border-border px-2 py-0.5 text-xs text-muted-foreground"
-              >
-                {t}
-              </span>
-            ))}
-            {project.tech_stack.length > 4 && (
-              <span className="rounded-full border border-border px-2 py-0.5 text-xs text-muted-foreground">
-                +{project.tech_stack.length - 4}
-              </span>
-            )}
-          </div>
-        )}
+
+      <div className="px-meta">
+        <span className="px-title-wrap">
+          <h2 className="px-title">{project.name}</h2>
+          {/* the card has no border and no button, so this is its affordance */}
+          <svg
+            className="px-arrow"
+            width="13"
+            height="13"
+            viewBox="0 0 16 16"
+            fill="none"
+            aria-hidden
+          >
+            <path
+              d="M3 8h10M9 4l4 4-4 4"
+              stroke="currentColor"
+              strokeWidth="1.4"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
+        </span>
+        {tech && <span className="px-tags">{tech}</span>}
       </div>
+
+      <p className="px-blurb">{project.description}</p>
     </Link>
   );
 }

@@ -1,0 +1,1463 @@
+/*
+ * /projects and /projects/[slug].
+ *
+ * None of the folder-stack machinery in app/home.css appears here. The index is
+ * a grid of quiet cards, not a stack of 640px sticky folders, and
+ * docs/folder-stack-mechanics.md §10 lists the values that must stay on the
+ * homepage. Class names are prefixed so they cannot collide with the homepage
+ * `.proj-body` / `.proj-text` / `.proj-thumb` family.
+ */
+
+/* ---------- index header ---------- */
+.px-head {
+  padding: 96px 40px 40px;
+}
+
+.px-head-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+
+.px-head h1 {
+  font-size: clamp(28px, 3.4vw, 42px);
+}
+
+.px-count {
+  font-family: var(--font-plex-mono), monospace;
+  font-size: 12px;
+  letter-spacing: 0.02em;
+  color: var(--muted-foreground);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.px-lead {
+  margin-top: 10px;
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--muted-foreground);
+  max-width: 66ch;
+}
+
+/* ---------- filters ---------- */
+.px-filters {
+  padding: 24px 40px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.px-filter-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.px-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.px-chip {
+  position: relative;
+  font-family: var(--font-plex-mono), monospace;
+  font-size: 12.5px;
+  letter-spacing: 0.02em;
+  padding: 9px 16px;
+  border-radius: 999px;
+  border: 1px solid var(--rule-ink);
+  background: transparent;
+  color: var(--muted-foreground);
+  cursor: pointer;
+  transition:
+    color 0.16s ease,
+    border-color 0.16s ease;
+}
+
+.px-chip:hover {
+  color: var(--foreground);
+  border-color: var(--foreground);
+}
+
+/* Selection inverts to ink. It does NOT go blue: blue is reserved for things
+ * you can act on, and the chip you already picked is a state, not an action.
+ * The fill itself is the framer layoutId pill underneath, so the transition
+ * slides between chips instead of cutting. */
+.px-chip[aria-selected="true"] {
+  border-color: var(--foreground);
+  color: var(--background);
+}
+
+.px-chip-fill {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  background: var(--foreground);
+}
+
+.px-chip-label {
+  position: relative;
+  z-index: 1;
+}
+
+.px-tech {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--font-plex-mono), monospace;
+  font-size: 12px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted-foreground);
+}
+
+.px-select-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.px-select {
+  appearance: none;
+  cursor: pointer;
+  font-family: var(--font-plex-mono), monospace;
+  font-size: 12.5px;
+  letter-spacing: 0.02em;
+  padding: 9px 34px 9px 14px;
+  border-radius: 8px;
+  border: 1px solid var(--rule-ink);
+  background: transparent;
+  color: var(--foreground);
+  text-transform: none;
+  transition: border-color 0.16s ease;
+}
+
+.px-select:hover {
+  border-color: var(--foreground);
+}
+
+.px-select-chevron {
+  position: absolute;
+  right: 12px;
+  width: 12px;
+  height: 12px;
+  pointer-events: none;
+  color: var(--muted-foreground);
+}
+
+.px-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  font-family: var(--font-plex-mono), monospace;
+  font-size: 12px;
+  letter-spacing: 0.02em;
+  color: var(--muted-foreground);
+}
+
+.px-summary .btn {
+  padding: 7px 14px;
+}
+
+/* ---------- grid ---------- */
+.px-grid {
+  list-style: none;
+  margin: 0;
+  display: grid;
+  /* auto-fill with an intrinsic floor rather than fixed column counts, so the
+   * site still has exactly one breakpoint */
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  /* the card carries 14px of its own padding for the hover panel, so the
+   * visual gutter is gap + 28 */
+  gap: 20px 12px;
+  padding: 32px 26px 80px;
+}
+
+@media (scripting: none) {
+  .px-card-wrap {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
+
+/* ---------- card ----------
+ * No card box. The image sits directly on the paper and the type does the
+ * framing, so the grid reads as a contact sheet rather than a row of tiles.
+ * The only surface is the panel that fades in under the whole item on hover.
+ */
+.px-card {
+  display: flex;
+  flex-direction: column;
+  /* the hover panel needs room to sit behind the content; the grid gap is set
+   * to account for it, so the visual gutter stays even */
+  padding: 14px;
+  border-radius: 14px;
+  background: transparent;
+  transition:
+    background 0.22s ease,
+    transform 0.22s cubic-bezier(0.2, 0.6, 0.2, 1);
+}
+
+/* Hover is the card's only affordance now that it has no border and no button,
+ * so it does three things at once: the panel fades in, the whole item lifts,
+ * and the plate grows a hair. Focus-visible gets the same treatment, so the
+ * keyboard path is not a second-class one. */
+.px-card:hover,
+.px-card:focus-visible {
+  background: color-mix(in srgb, var(--muted) 55%, transparent);
+  transform: translateY(-3px);
+}
+
+/* Plate only, no frame: no border and no fill, so a poster that is not exactly
+ * 4/3 letterboxes against the page paper instead of against a visible box. */
+.px-thumb {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border-radius: 8px;
+  transition: transform 0.32s cubic-bezier(0.2, 0.6, 0.2, 1);
+}
+
+/* The PLATE scales, not the image inside it. Scaling the image element would push the
+ * contained artwork past the box and `overflow: hidden` would crop it on hover,
+ * which is the one thing this card exists to avoid. Scaling the box grows
+ * everything together and clips nothing. */
+.px-card:hover .px-thumb,
+.px-card:focus-visible .px-thumb {
+  transform: scale(1.02);
+}
+
+/* `contain`, not `cover`.
+ *
+ * Every cover image in the library is wider than this 4/3 frame (measured:
+ * 1.41 to 1.99), so `cover` crops the sides, and it throws away 5.7% of the
+ * width on the mildest image and 32.9% on the worst. No `object-position`
+ * recovers any of that; it only chooses which slice is lost, and on screenshots
+ * the lost slice is usually the wordmark or the left edge of the UI. */
+.px-thumb img {
+  object-fit: contain;
+  object-position: center;
+}
+
+.px-thumb.is-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  text-align: center;
+  padding: 8px;
+  background: color-mix(in srgb, var(--muted) 70%, transparent);
+  color: var(--muted-foreground);
+  font-family: var(--font-plex-mono), monospace;
+  font-size: 15px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+/* Inline flow, not flex.
+ *
+ * As a flex row the tags were a separate item, so they dropped to their own
+ * line the moment title + tags exceeded the card. Inline, they are simply the
+ * next words after the title: they sit on its line when there is room, and when
+ * a long name wraps they continue directly after it rather than being pushed
+ * onto a line of their own. */
+.px-meta {
+  margin-top: 16px;
+  line-height: 1.35;
+}
+
+/* Fraunces italic. Design system §4 lists italic Fraunces as the display face's
+ * accent use, and it is qualified with .paper-page so it beats the shell's
+ * (0,1,1) heading reset. */
+.paper-page .px-title {
+  display: inline;
+  font-family: var(--font-fraunces), Georgia, serif;
+  font-style: italic;
+  font-weight: 480;
+  font-size: 21px;
+  line-height: 1.15;
+  color: var(--foreground);
+}
+
+/* keeps the arrow locked to the title when the meta line wraps */
+.px-title-wrap {
+  display: inline;
+  white-space: nowrap;
+}
+
+.px-arrow {
+  display: inline-block;
+  vertical-align: baseline;
+  margin: 0 4px 0 7px;
+  width: 13px;
+  height: 13px;
+  color: var(--foreground);
+  opacity: 0;
+  transform: translateX(-5px);
+  transition:
+    opacity 0.22s ease,
+    transform 0.22s cubic-bezier(0.2, 0.6, 0.2, 1);
+}
+
+.px-card:hover .px-arrow,
+.px-card:focus-visible .px-arrow {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+/* Tech stack, not project type: type is already the filter row above the grid,
+ * and the stack is what actually differs card to card.
+ *
+ * Not uppercased. These are proper nouns whose casing carries meaning, and
+ * SWIFTUI / NEXT.JS / FASTAPI all read worse than SwiftUI / Next.js / FastAPI.
+ * Muted, never accent: a label is not something you can act on. */
+.px-tags {
+  display: inline;
+  font-family: var(--font-plex-mono), monospace;
+  font-size: 12px;
+  letter-spacing: 0.02em;
+  color: var(--muted-foreground);
+}
+
+/* Clamped so the captions keep an even rhythm down the grid. The full text is
+ * one click away on the detail page; a hand-written two line `tldr` is what
+ * this wants, and the clamp is the backstop for the ones that run long. */
+.px-blurb {
+  margin-top: 10px;
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--muted-foreground);
+  max-width: 42ch;
+  text-wrap: pretty;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  overflow: hidden;
+  /* Hard cap for the same three lines. WebKit drops the -webkit-box clamp when
+   * an ancestor carries `zoom` (the wide-display steps in app/paper.css), and
+   * Safari then ran the full description down past the bottom of the card. The
+   * max-height clips at the same place with no clamp involved, so the card
+   * holds its height either way. Keep it in sync with line-height above. */
+  max-height: calc(1.55em * 3);
+}
+
+/* Movement is the decoration; the panel and the arrow still say "link", so the
+ * affordance survives without it. */
+@media (prefers-reduced-motion: reduce) {
+  .px-card:hover,
+  .px-card:focus-visible,
+  .px-card:hover .px-thumb,
+  .px-card:focus-visible .px-thumb {
+    transform: none;
+  }
+
+  .px-arrow,
+  .px-card:hover .px-arrow,
+  .px-card:focus-visible .px-arrow {
+    transform: none;
+  }
+}
+
+/* ---------- empty state ---------- */
+.px-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  padding: 80px 40px;
+  text-align: center;
+}
+
+.px-empty p {
+  font-family: var(--font-plex-mono), monospace;
+  font-size: 15px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted-foreground);
+}
+
+/* ---------- detail ----------
+ * Two neutral greys, both mixed off --foreground.
+ *
+ * NOT --muted-foreground. That token is #64748b, a blue slate: on the white
+ * pages it is the site-wide secondary ink, but on this sheet it is the one cool
+ * thing in a warm room and it reads as a different temperature from everything
+ * around it. Mixing off the ink keeps the whole sheet on one hue. The shared
+ * .flow block in app/paper.css still uses the site token, and is left alone:
+ * three pages render it and this one does not get to change the other two.
+ */
+.pd-page {
+  --ink-2: color-mix(in srgb, var(--foreground) 72%, transparent);
+  --ink-3: color-mix(in srgb, var(--foreground) 60%, transparent);
+}
+
+.pd-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-plex-mono), monospace;
+  font-size: 12px;
+  letter-spacing: 0.02em;
+  /* the same grey as the pager opposite it; they share a line */
+  color: var(--ink-3);
+  transition: color 0.16s ease;
+}
+
+.pd-back svg {
+  width: 13px;
+  height: 13px;
+  transition: transform 0.16s ease;
+}
+
+.pd-back:hover {
+  color: var(--foreground);
+}
+
+.pd-back:hover svg {
+  transform: translateX(-2px);
+}
+
+/* ---------- pager ----------
+ * Four of the five studio case studies read for this page end on onward
+ * navigation, and the dead end is the flaw they avoid. This is the top half of
+ * that: the back link keeps its place and the pager sits opposite it.
+ */
+.pd-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px 24px;
+  flex-wrap: wrap;
+}
+
+.pd-pager {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  font-family: var(--font-plex-mono), monospace;
+  font-size: 12px;
+  letter-spacing: 0.02em;
+  color: var(--ink-3);
+  min-width: 0;
+}
+
+.pd-pager-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  transition: color 0.16s ease;
+}
+
+/* The name truncates, the arrow does not. With the ellipsis on the link itself
+ * a long project name pushed the trailing arrow out of the box and it was
+ * clipped away on a 375px screen, which left the link pointing nowhere. */
+.pd-pager-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+
+.pd-pager-link:hover {
+  color: var(--foreground);
+}
+
+.pd-pager-sep {
+  color: var(--rule-ink);
+}
+
+/* ---------- masthead ----------
+ * All five studio case studies lead with a metadata triplet directly under the
+ * title, so this does too: types, year, role. Any of the three can be missing,
+ * so the separators are drawn between what survives rather than baked in.
+ */
+.pd-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  margin-top: 18px;
+  font-family: var(--font-plex-mono), monospace;
+  font-size: 12.5px;
+  line-height: 1.6;
+  letter-spacing: 0.02em;
+  color: var(--ink-2);
+}
+
+.pd-meta-dot {
+  color: var(--rule-ink);
+  /* 14px each side, so the three facts sit apart rather than reading as one
+   * run-on string. Matches the prototype's `gap: 0 14px`. */
+  padding: 0 14px;
+}
+
+/* The overview, doing one job: stating the problem. Fraunces at a size no
+ * heading uses, so it reads as a standfirst rather than as body copy or as a
+ * second title. 52ch is the cap; the sheet is wide enough that an uncapped
+ * line here would run past comfortable reading. */
+.pd-problem {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-top: 26px;
+  max-width: 52ch;
+  font-family: var(--font-fraunces), Georgia, serif;
+  font-weight: 400;
+  font-size: 20px;
+  line-height: 1.5;
+  color: var(--foreground);
+  text-wrap: pretty;
+}
+
+/* ---------- outcome strip ----------
+ * Not one of the five studio case studies showed a metric. Every writing guide
+ * demands them. That gap is the whole reason this strip is the first thing
+ * under the masthead.
+ *
+ * Borders on the cells, not a 1px grid gap over a coloured background: a
+ * background-filled grid would punch three panels into the sheet and the gaps
+ * would read as seams rather than as rules.
+ */
+.pd-stats {
+  list-style: none;
+  margin: 52px 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(var(--stat-count, 3), minmax(0, 1fr));
+  border-block: 1px solid var(--rule-ink);
+}
+
+.pd-stat {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 28px 22px;
+  text-align: center;
+}
+
+.pd-stat + .pd-stat {
+  border-left: 1px solid var(--rule-ink);
+}
+
+/* Fraunces by hand: this is a <span>, so the shell's heading reset does not
+ * reach it. tabular-nums keeps "83%" and "+8 pts" on the same rhythm. */
+.pd-stat-fig {
+  display: block;
+  font-family: var(--font-fraunces), Georgia, serif;
+  font-weight: 480;
+  font-size: 46px;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  color: var(--foreground);
+}
+
+.pd-stat-cap {
+  display: block;
+  margin-top: 10px;
+  max-width: 34ch;
+  font-family: var(--font-plex-mono), monospace;
+  font-size: 11.5px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  line-height: 1.6;
+  color: var(--ink-3);
+}
+
+/* ---------- section rail ----------
+ * Label left, content right, the same split all the way down. At a 1440px
+ * viewport the sheet's content box is ~1248px; a single prose column on that
+ * leaves ~500px of dead paper, so the heading moves out of the flow and sits
+ * beside its content. Under 880px the two stack and the rail disappears.
+ */
+.pd-section {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+  gap: 48px;
+  align-items: start;
+  padding: 14px 0 30px;
+}
+
+.pd-rail {
+  min-width: 0;
+}
+
+.paper-page .pd-rail h2 {
+  font-size: 25px;
+  line-height: 1.15;
+  margin-bottom: 8px;
+}
+
+.pd-rail-sub {
+  font-family: var(--font-plex-mono), monospace;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  line-height: 1.5;
+  color: var(--ink-3);
+}
+
+.pd-section-body {
+  min-width: 0;
+}
+
+/* ---------- gallery strip ----------
+ * The carousel is not the hero any more, but the images are real. They sit
+ * below the timeline as evidence for the steps just described, as plates on the
+ * sheet rather than slides: the whole point of moving them was that a reader
+ * should be able to see them all at once instead of clicking through.
+ */
+.pd-shots {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 16px;
+}
+
+.pd-shot {
+  border: 0;
+  border-radius: 8px;
+  overflow: hidden;
+  background: transparent;
+}
+
+.pd-shot > .pd-inspect {
+  aspect-ratio: 4 / 3;
+}
+
+/* Every evidence image is a real button. A quiet zoom and dim on hover or
+ * keyboard focus signals that it can be opened without adding a text badge. */
+.pd-inspect {
+  position: relative;
+  display: block;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: zoom-in;
+  overflow: hidden;
+}
+
+.pd-inspect img {
+  transition:
+    transform 0.2s ease,
+    filter 0.2s ease;
+}
+
+.pd-inspect:hover img,
+.pd-inspect:focus-visible img {
+  transform: scale(1.012);
+  filter: brightness(0.86);
+}
+
+.pd-inspect:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+}
+
+.pd-lightbox {
+  width: fit-content;
+  max-width: calc(100vw - 32px);
+  height: fit-content;
+  max-height: calc(100vh - 32px);
+  margin: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: #fff;
+  overflow: visible;
+}
+
+.pd-lightbox::backdrop {
+  background: rgba(0, 0, 0, 0.72);
+  backdrop-filter: blur(4px);
+}
+
+.pd-lightbox-close {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 2;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: 999px;
+  background: rgba(17, 17, 17, 0.78);
+  color: #fff;
+  font-family: var(--font-plex-mono), monospace;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.pd-lightbox-stage {
+  display: grid;
+  place-items: center;
+  max-width: calc(100vw - 32px);
+  max-height: calc(100vh - 32px);
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, #fff 24%, transparent);
+  border-radius: 12px;
+  background: #111;
+  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.45);
+}
+
+.pd-lightbox-image {
+  display: block;
+  width: auto;
+  max-width: calc(100vw - 32px);
+  height: auto;
+  max-height: calc(100vh - 32px);
+  object-fit: contain;
+}
+
+/* Every gallery thumbnail uses the same frame. Cover removes letterboxing;
+ * opening the image still shows the uncropped original in the lightbox. */
+.pd-shot > .pd-inspect > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+
+/* ---------- flexible content blocks ---------- */
+.pd-copy {
+  display: grid;
+  gap: 16px;
+  max-width: 72ch;
+  font-size: 15px;
+  line-height: 1.75;
+  color: var(--ink-2);
+  text-wrap: pretty;
+}
+
+.pd-feature-image {
+  margin: 0;
+}
+
+.pd-feature-image img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 760px;
+  object-fit: contain;
+  object-position: left center;
+  border: 1px solid var(--rule-ink);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--muted) 45%, transparent);
+}
+
+.pd-feature-image figcaption {
+  max-width: 72ch;
+  margin-top: 10px;
+  font-family: var(--font-plex-mono), monospace;
+  font-size: 11px;
+  line-height: 1.6;
+  letter-spacing: 0.02em;
+  color: var(--ink-3);
+}
+
+/* ---------- architecture ----------
+ * The only container on the page allowed to scroll sideways. A pipeline diagram
+ * squeezed to a narrow sheet stops being readable, so it keeps a floor and the
+ * container takes the overflow.
+ */
+.pd-diagram {
+  overflow-x: auto;
+  padding-bottom: 6px;
+}
+
+.pd-diagram .pd-inspect {
+  min-width: 680px;
+}
+
+.pd-diagram-img {
+  display: block;
+  min-width: 680px;
+  width: 100%;
+  height: auto;
+}
+
+/* ---------- stack ----------
+ * A plain list of the raw strings, because those strings are the ?tech= filter
+ * links on /projects and recruiters keyword-search the exact tool name. No
+ * "Tool: purpose" subtitles: that would mean migrating rows and rewriting the
+ * filter contract for a caption.
+ */
+.pd-stack {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  column-gap: 32px;
+}
+
+.pd-stack li {
+  padding: 13px 0;
+  border-top: 1px solid var(--rule-ink);
+  font-family: var(--font-plex-mono), monospace;
+  font-size: 13px;
+  color: var(--foreground);
+}
+
+.pd-stack a {
+  border-bottom: 1px solid transparent;
+  transition: border-color 0.16s ease;
+}
+
+.pd-stack a:hover {
+  border-bottom-color: var(--foreground);
+}
+
+/* ---------- limitations ---------- */
+.pd-limits {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.pd-limits li {
+  position: relative;
+  padding: 12px 0 12px 24px;
+  border-top: 1px solid var(--rule-ink);
+  max-width: 72ch;
+  font-size: 14.5px;
+  line-height: 1.6;
+  color: var(--ink-2);
+  text-wrap: pretty;
+}
+
+.pd-limits li:last-child {
+  border-bottom: 1px solid var(--rule-ink);
+}
+
+/* A drawn marker, not prose. The site's copy rule bans em dashes in sentences;
+ * this one is punctuation standing in for a bullet, and a disc would put the
+ * list in the same family as the accent-marked .flow-points. */
+.pd-limits li::before {
+  content: "\2014";
+  position: absolute;
+  left: 0;
+  color: var(--rule-ink);
+}
+
+/* ---------- onward ----------
+ * The bottom half of the navigation, and a gesture rather than a button: the
+ * bar fills after a fresh pull beyond the end of the page, then opens the next
+ * case study. A click or keyboard action stays available as the direct path.
+ * Markup and the gesture itself live in components/NextProjectScroll.tsx.
+ *
+ * --pull is the 0..1 progress, written as an inline custom property by that
+ * component. Everything here reads it, so React sets one number per frame and
+ * the browser does the rest.
+ */
+.pd-onward {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  /* The card lives outside .pd-page now, so it carries the page gutter itself.
+   * Without it the card ran to the page edge while the rule stopped 40px short
+   * and the two read as unrelated. No top margin: `.paper-fade` already opens
+   * with --fade-len of padding, which is the air between the sheet and this.
+   * The bottom margin is the gap down to the rule that closes the page. */
+  margin: 0 40px 72px;
+  padding: 30px 40px;
+  border: 1px solid var(--rule-ink);
+  border-radius: 16px;
+  background: #fff;
+  transition: border-color 0.18s ease;
+}
+
+.pd-onward[data-armed],
+.pd-onward:hover {
+  border-color: var(--foreground);
+}
+
+/* The commit, drawn as a single ink shoreline rather than a scaled rectangle.
+ * An SVG viewBox keeps its lobes and inlets intact under the wide-screen zoom
+ * rules, where nested counter-scaled transforms flattened into a square edge. */
+.pd-onward-liquid {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.pd-onward[data-armed] .pd-onward-liquid {
+  opacity: 1;
+}
+
+.pd-onward-liquid-shape,
+.pd-onward-liquid-bubble {
+  fill: var(--foreground);
+}
+
+.pd-onward-liquid-shape {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+/* Two copies of the same shoreline drift out of phase. Their combined outer
+ * edge continuously changes shape, while each layer only uses compositor-safe
+ * transforms instead of rebuilding the SVG path every frame. */
+.pd-onward[data-armed] .pd-onward-liquid-shape-a {
+  animation: liquid-shoreline-a 1.18s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+.pd-onward[data-armed] .pd-onward-liquid-shape-b {
+  animation: liquid-shoreline-b 1.46s ease-in-out -0.37s infinite alternate;
+  will-change: transform;
+}
+
+.pd-onward-liquid-bubble {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.pd-onward-liquid-bubble-a {
+  animation: liquid-bubble-a 0.72s ease-in-out infinite alternate;
+}
+
+.pd-onward-liquid-bubble-b {
+  animation: liquid-bubble-b 0.88s ease-in-out infinite alternate;
+}
+
+@keyframes liquid-shoreline-a {
+  0% {
+    transform: translate3d(-8px, -7px, 0) scaleY(1.05);
+  }
+  45% {
+    transform: translate3d(6px, 5px, 0) scaleY(0.97);
+  }
+  100% {
+    transform: translate3d(-2px, 9px, 0) scaleY(1.02);
+  }
+}
+
+@keyframes liquid-shoreline-b {
+  0% {
+    transform: translate3d(7px, 8px, 0) scaleY(0.96);
+  }
+  55% {
+    transform: translate3d(-5px, -5px, 0) scaleY(1.04);
+  }
+  100% {
+    transform: translate3d(9px, -8px, 0) scaleY(0.99);
+  }
+}
+
+@keyframes liquid-bubble-a {
+  from {
+    transform: translate3d(-4px, -3px, 0) scale(0.82);
+  }
+  to {
+    transform: translate3d(7px, 4px, 0) scale(1.08);
+  }
+}
+
+@keyframes liquid-bubble-b {
+  from {
+    transform: translate3d(2px, 5px, 0) scale(0.88);
+  }
+  to {
+    transform: translate3d(-6px, -4px, 0) scale(1.12);
+  }
+}
+
+.pd-onward-copy {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 20px 32px;
+  flex-wrap: wrap;
+}
+
+.pd-onward-copy-inverse {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  padding: 30px 40px;
+  clip-path: inset(0 calc(100% - var(--pull-percent, 0%)) 0 0);
+  color: var(--background);
+  pointer-events: none;
+}
+
+/* Reading the same --pull twice: the ink front and the colour flip cross the
+ * card together, so a word is light exactly while it is on ink. The step is
+ * abrupt on purpose; a fade would leave the middle of the word unreadable
+ * against both grounds. */
+.pd-onward-label,
+.pd-onward-hint {
+  display: block;
+  font-family: var(--font-plex-mono), monospace;
+  font-size: 11.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+.pd-onward-name {
+  display: block;
+  margin-top: 6px;
+  font-family: var(--font-fraunces), Georgia, serif;
+  font-weight: 480;
+  font-size: 30px;
+  line-height: 1.1;
+  color: var(--foreground);
+}
+
+.pd-onward-copy-inverse .pd-onward-label,
+.pd-onward-copy-inverse .pd-onward-name {
+  color: var(--background);
+}
+
+.pd-onward-cue {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 10px;
+  min-width: 190px;
+}
+
+.pd-onward-track {
+  display: block;
+  width: 100%;
+  height: 2px;
+  background: var(--rule-ink);
+}
+
+.pd-onward-copy-inverse .pd-onward-track {
+  background: color-mix(in srgb, var(--background) 40%, transparent);
+}
+
+.pd-onward-bar {
+  display: block;
+  height: 100%;
+  transform-origin: left center;
+  transform: scaleX(var(--pull, 0));
+  background: var(--foreground);
+}
+
+.pd-onward-copy-inverse .pd-onward-bar {
+  background: var(--background);
+}
+
+.pd-onward-copy-inverse .pd-onward-hint {
+  color: color-mix(in srgb, var(--background) 78%, transparent);
+}
+
+/* No pointer, no wheel: the gesture is unreachable, so the card has to read as
+ * an ordinary link. It already is one. */
+@media (hover: none) {
+  .pd-onward-hint::after {
+    content: " or tap";
+  }
+}
+
+/* ---------- milestone rows ---------- */
+.paper-page .pd-step h3 {
+  font-family: var(--font-archivo), sans-serif;
+  font-weight: 600;
+  font-size: 19px;
+  line-height: 1.25;
+}
+
+/* Problem and Approach side by side rather than stacked. On a ~1248px sheet the
+ * pair reads as a contrast, which is the point of having two blocks at all; the
+ * result then lands underneath both as the payoff. Either block can be absent,
+ * so the grid is two intrinsic columns and a lone block simply takes the left
+ * one instead of stretching across. */
+.pd-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 32px;
+  align-items: start;
+}
+
+.pd-block {
+  margin-top: 16px;
+  max-width: 66ch;
+  min-width: 0;
+}
+
+.pd-block-label {
+  font-family: var(--font-plex-mono), monospace;
+  font-size: 10px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+.pd-block-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 6px;
+  font-size: 14.5px;
+  line-height: 1.6;
+  text-wrap: pretty;
+}
+
+.pd-block.is-problem .pd-block-body {
+  color: var(--ink-3);
+}
+
+/* The outcome is the point of the entry, so it carries the full ink while the
+ * problem sits back. No panel and no rule between them: at this width the two
+ * columns are already legible as a pair, and a surface around one of them made
+ * the row read as a quote block rather than as a comparison. */
+.pd-block.is-outcome .pd-block-body {
+  color: var(--foreground);
+  font-variant-numeric: tabular-nums;
+}
+
+@media (scripting: none) {
+  .pd-reveal {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
+
+/* ---------- narrow viewports ---------- */
+@media (max-width: 880px) {
+  .px-head {
+    padding: 44px 20px 32px;
+  }
+
+  .px-filters {
+    padding: 24px 20px 0;
+  }
+
+  .px-grid {
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    padding: 32px 6px 64px;
+  }
+
+  .px-empty {
+    padding: 64px 20px;
+  }
+}
+
+/* ---------- the sheet ----------
+ * The project detail is one sheet of paper on the grid ground: the page's own
+ * gutter, then a textured card that everything else sits inside. Markup in
+ * components/ProjectSheet.tsx.
+ *
+ * The narrow-viewport overrides for these rules sit at the very end of this
+ * file rather than in the block above: they are single-class selectors of the
+ * same specificity, so they only win on source order.
+ */
+.pd-page {
+  /* No bottom air: `.paper-fade` follows, and its own --fade-len of padding is
+   * what separates the sheet from the rule below it. Stacking both put the
+   * onward card most of a screen away from the thing it follows. */
+  padding: 0 40px;
+}
+
+.pd-top {
+  padding: 28px 4px 30px;
+}
+
+.sheet {
+  position: relative;
+  /* Plain white, no grain. The sheet used to carry the rice-paper scan so it
+   * read as stock, but the page ground behind it is already a grid-paper
+   * photograph and two textures in the same frame read as noise rather than as
+   * paper on paper. The shadow and the punched corners carry the sheet now. */
+  background-color: #fff;
+  border-radius: 16px;
+  padding: 56px 56px 44px;
+  box-shadow:
+    0 1px 2px rgba(24, 24, 27, 0.06),
+    0 18px 44px -18px rgba(24, 24, 27, 0.28);
+}
+
+.sheet-body {
+  position: relative;
+  z-index: 1;
+}
+
+/* ---------- sheet furniture ---------- */
+/* Punched holes, not printed circles. The fill repeats the fixed grid ground
+ * that .paper-page::before paints (app/paper.css), and `background-attachment:
+ * fixed` resolves against the viewport just as that layer does -- so what shows
+ * through each hole lines up with the texture around the sheet instead of being
+ * a second, offset copy of it. The inset shadow is the cut edge: paper
+ * thickness dark at the top of the hole, catching light at the bottom. */
+.sheet-rivets i {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0.5)),
+    url("/textures/grid-paper.webp");
+  background-attachment: fixed, fixed;
+  background-size: cover, cover;
+  background-position:
+    center top,
+    center top;
+  background-repeat: no-repeat, no-repeat;
+  box-shadow:
+    inset 0 2px 3px -1px rgba(24, 24, 27, 0.4),
+    inset 0 -1px 1px rgba(255, 255, 255, 0.75);
+}
+
+.sheet-rivets i:nth-child(1) {
+  top: 18px;
+  left: 20px;
+}
+.sheet-rivets i:nth-child(2) {
+  top: 18px;
+  right: 20px;
+}
+.sheet-rivets i:nth-child(3) {
+  bottom: 18px;
+  left: 20px;
+}
+.sheet-rivets i:nth-child(4) {
+  bottom: 18px;
+  right: 20px;
+}
+
+.sheet-rule {
+  border: none;
+  border-top: 1px solid var(--rule-ink);
+  margin: 44px 0 30px;
+}
+
+/* ---------- sheet content ---------- */
+/* The text column is the wider half, not the image.
+ *
+ * The prototype splits it the other way (1fr / 1.05fr), and at that ratio the
+ * title column lands at 663px on the widest step while "Rice Leaf Disease
+ * Classification" sets at 664px, so the longest name in the library wraps to
+ * two lines by a single pixel. Giving the text the larger share puts the column
+ * at 696px, which clears it with room, and it is the right way round anyway:
+ * the masthead is a title and a problem statement with a picture beside them,
+ * not a picture with a caption. */
+.sheet-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  gap: 48px;
+  align-items: start;
+}
+
+.sheet-grid.has-no-cover {
+  grid-template-columns: minmax(0, 760px);
+}
+
+.sheet-col {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.paper-page .sheet-title {
+  font-size: clamp(32px, 3.4vw, 46px);
+  line-height: 1.08;
+  letter-spacing: -0.015em;
+}
+
+.sheet-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-top: 34px;
+}
+
+/* One shape for both actions, per the prototype: same pill, same size, and the
+ * only difference between them is fill. The site-wide pair is a blue `.cta`
+ * next to an outlined `.btn`, which put two different silhouettes side by side
+ * and made the row read as one button plus one link.
+ *
+ * Ink, not accent. Colour discipline reserves blue for things you can act on,
+ * and both of these are: a solid blue and a solid black pill are equally
+ * clearly buttons, and black keeps the sheet monochrome so the only colour left
+ * on the page is the navbar's own CTA. Scoped to .sheet-actions so `.cta` and
+ * `.btn` are unchanged everywhere else. */
+.sheet-actions .btn {
+  font-size: 13px;
+  padding: 12px 20px;
+  border-radius: 999px;
+  border: 1px solid var(--rule-ink);
+  background: transparent;
+  color: var(--foreground);
+}
+
+.sheet-actions .btn:hover {
+  background: transparent;
+  border-color: var(--foreground);
+  color: var(--foreground);
+}
+
+.sheet-actions .btn.is-primary {
+  background: var(--foreground);
+  border-color: var(--foreground);
+  color: var(--background);
+}
+
+.sheet-actions .btn.is-primary:hover {
+  background: #000;
+  border-color: #000;
+  color: var(--background);
+}
+
+.sheet-plate {
+  min-width: 0;
+}
+
+/* No frame and no declared ratio: the poster sits on the sheet at its own
+ * proportions. Framing it meant picking a box every cover image had to be
+ * letterboxed into, since the library runs from 1.41 to 1.99 wide, and the
+ * bands around a poster read as a mount the artwork did not ask for. */
+.sheet-plate img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.sheet-plate-empty {
+  aspect-ratio: 16 / 10;
+  display: grid;
+  place-items: center;
+  background: color-mix(in srgb, var(--muted) 70%, transparent);
+  font-family: var(--font-plex-mono), monospace;
+  font-size: 12px;
+  color: var(--ink-3);
+}
+
+/* Narrow viewports, sheet only. Must stay last in the file; see the note above. */
+@media (max-width: 880px) {
+  .pd-page {
+    padding: 12px 12px 0;
+  }
+
+  .pd-top {
+    padding: 20px 8px 12px;
+    /* the pager names two projects and cannot sit opposite the back link at
+     * this width without truncating both to nothing */
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .pd-pager {
+    max-width: 100%;
+  }
+
+  .sheet {
+    padding: 40px 22px 34px;
+    border-radius: 12px;
+  }
+
+  .sheet-grid {
+    grid-template-columns: 1fr;
+    gap: 30px;
+  }
+
+  .sheet-rivets {
+    display: none;
+  }
+
+  .paper-page .sheet-title {
+    font-size: clamp(28px, 8vw, 38px);
+  }
+
+  .pd-problem {
+    font-size: 18px;
+    margin-top: 20px;
+  }
+
+  /* The strip loses its columns rather than shrinking them: three 46px figures
+   * across a 375px screen is four characters per cell. */
+  .pd-stats {
+    grid-template-columns: 1fr;
+    margin-top: 36px;
+  }
+
+  .pd-stat {
+    padding: 18px 0;
+  }
+
+  .pd-stat + .pd-stat {
+    border-left: none;
+    border-top: 1px solid var(--rule-ink);
+  }
+
+  .pd-stat-fig {
+    font-size: 38px;
+  }
+
+  /* Rail collapses to a heading above its content, which is what the rest of
+   * the site does anyway. 880px is the only breakpoint; see paper-design-system
+   * section 5. */
+  .pd-section {
+    grid-template-columns: 1fr;
+    gap: 20px;
+    padding: 10px 0 24px;
+  }
+
+  .pd-pair {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+
+  .pd-shots {
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 12px;
+  }
+
+  .pd-stack {
+    grid-template-columns: 1fr;
+  }
+
+  .pd-onward {
+    margin: 0 20px 48px;
+    padding: 22px 24px;
+  }
+
+  .pd-onward-copy-inverse {
+    padding: 22px 24px;
+  }
+
+  .pd-onward-name {
+    font-size: 26px;
+  }
+
+  .pd-onward-cue {
+    align-items: flex-start;
+    min-width: 0;
+    width: 100%;
+  }
+}

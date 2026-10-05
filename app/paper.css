@@ -1,0 +1,800 @@
+/*
+ * The shared paper design system: the page shell, the ink tokens, the type
+ * roles, the two button shapes, the site chrome (top bar and contacts footer),
+ * and the flow spine used by every timeline on the site.
+ *
+ * Imported once from app/layout.tsx, so every public route gets it. Page
+ * specific CSS lives beside the page: app/home.css (the folder stack),
+ * app/projects.css, app/about.css.
+ *
+ * Written as plain CSS rather than Tailwind utilities on purpose; see
+ * docs/homepage-redesign-spec.md §8 and docs/paper-design-system.md §2. Several
+ * numbers here were arrived at by measurement and are load-bearing.
+ */
+
+/* ---------- page shell ----------
+ * Scoped to the wrapper element rather than <body> so /admin, which keeps the
+ * plain Tailwind look, never picks up the texture.
+ */
+.paper-page {
+  /* Widest the content sheet ever gets; see the `.paper-page > *` cap below. */
+  --page-max: 1600px;
+
+  /* Mirrors the `zoom` steps below. `zoom` scales vw units too, so anything
+   * that wants to be exactly one viewport wide (the .paper-fade wash on the
+   * homepage, and the footer's white backing) has to divide it back out.
+   * Keep this in sync with the three steps below. */
+  --zoom: 1;
+
+  /* Page-local ink tokens. Kept separate from --border, which is site-wide.
+   * --border (#e4e4e7) sits at 1.15:1 against this composited page and is
+   * effectively invisible; these measure 1.92:1 and 2.85:1. Nothing on paper
+   * may use --border. */
+  --rule-ink: color-mix(in srgb, var(--foreground) 28%, transparent);
+  --spine-ink: color-mix(in srgb, var(--foreground) 42%, transparent);
+
+  position: relative;
+  background-color: var(--background);
+  /* The texture lives on the fixed ::before layer, not here: a
+   * background-attachment: fixed background on the scrolling page cannot be
+   * composited and repaints the whole viewport on every scroll frame. */
+  font-family: var(--font-archivo), system-ui, sans-serif;
+}
+
+/* Texture and wash in one already-fixed layer. A position: fixed element gets
+ * its own compositor layer, so it stays put without repainting on scroll.
+ * The wash is the first gradient layer rather than an `opacity` on the element,
+ * so the texture is not washed twice. */
+.paper-page::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0.5)),
+    url("/textures/grid-paper.webp");
+  background-size: cover, cover;
+  background-position:
+    center top,
+    center top;
+  background-repeat: no-repeat, no-repeat;
+  /* promote to its own layer so scrolling never repaints it */
+  transform: translateZ(0);
+}
+
+/* ---------- wide-display scaling ----------
+ * Type on paper is fixed px, so on a very wide window (a maximised Chrome on a
+ * large or low-scaling display reports ~2000 CSS px, where Safari on the same
+ * screen reported ~1430) every size stayed put while the sheet kept growing,
+ * and the page read as small print. Zoom scales the whole sheet -- type, rules,
+ * gutters, the 640px cards -- by one factor, so the proportions the layout was
+ * measured at survive.
+ *
+ * Media queries resolve against the unzoomed viewport, so these steps do not
+ * feed back into themselves. The steps track roughly 1400px of effective width,
+ * which is what the design was drawn at.
+ */
+/* --zoom must move with `zoom` on every step.
+ *
+ * It had been left at 1 on all three, and the full-bleed washes divide 100vw by
+ * it: inside zoom 1.45 that resolved to a full 2560px in the zoomed coordinate
+ * system, which paints 3712px, so the page carried 576px of horizontal scroll
+ * on a wide display. Chrome does not rescale viewport units for `zoom`, which
+ * is the whole reason the division is there. Change the two numbers together or
+ * the page swipes sideways. */
+@media (min-width: 1500px) {
+  .paper-page {
+    --zoom: 1.1;
+    zoom: 1.1;
+  }
+}
+
+@media (min-width: 1750px) {
+  .paper-page {
+    --zoom: 1.25;
+    zoom: 1.25;
+  }
+}
+
+@media (min-width: 2100px) {
+  .paper-page {
+    --zoom: 1.45;
+    zoom: 1.45;
+  }
+}
+
+/* keep content above the wash, and cap the reading width.
+ *
+ * Every section is full-bleed with a 40px gutter and fixed px type, so past
+ * about 1600px the layout kept widening while the text stayed 20px: the page
+ * read as small print stretched across a very wide sheet. Capping the shell's
+ * direct children (top bar, #main, footer) centres the whole site instead, so a
+ * maximised Chrome window on a large display matches a 1600px one. The texture
+ * layer is position: fixed and still covers the full viewport. */
+.paper-page > * {
+  position: relative;
+  z-index: 1;
+  max-width: var(--page-max);
+  margin-inline: auto;
+}
+
+.paper-page h1,
+.paper-page h2,
+.paper-page h3,
+.paper-page h4 {
+  font-family: var(--font-fraunces), Georgia, serif;
+  font-weight: 480;
+  margin: 0;
+  text-wrap: balance;
+}
+
+.paper-page p {
+  margin: 0;
+}
+
+/* :where() contributes zero specificity, so this reset drops to (0,0,0) and any
+ * single-class component rule (.cta, .btn) beats it. Written as `.paper-page a`
+ * it was (0,1,1) and silently overrode them, which rendered the CTA as black
+ * text on a black pill. Do not rewrite it.
+ *
+ * .topbar and .contacts are listed because the chrome now renders on every
+ * public route and both sit inside .paper-page, but the selector stays
+ * defensive in case either is ever hoisted out of the shell. */
+:where(.paper-page, .topbar, .contacts) :where(a) {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* ---------- dividers ---------- */
+.rule {
+  border: none;
+  border-top: 1px solid var(--rule-ink);
+  margin: 0 40px;
+}
+
+/* ---------- section heads ---------- */
+/* 32px, not 44px: that was spaced for a two-line head (eyebrow + h2). */
+.sec-head {
+  margin-bottom: 32px;
+}
+
+.sec-head h1,
+.sec-head h2 {
+  font-size: clamp(28px, 3.4vw, 42px);
+}
+
+.sec-eyebrow {
+  display: block;
+  font-family: var(--font-plex-mono), monospace;
+  font-size: 12px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted-foreground);
+  margin-bottom: 10px;
+}
+
+/* ---------- top bar ---------- */
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px 40px;
+  position: sticky;
+  top: 0;
+  /* must exceed the folder cards' z-index: 1..n */
+  z-index: 20;
+  background: transparent;
+  /* The bar is transparent between its own controls, but it is a full-width box
+   * at z-index 20, so it was swallowing clicks on whatever sits under it. On
+   * the homepage that is the folder tabs: once the stack is a few cards in, the
+   * earlier tabs slide up behind the bar and stopped responding. Only the bar's
+   * own children need to be clickable; everything else passes through. */
+  pointer-events: none;
+  transition:
+    padding 0.25s ease,
+    background 0.25s ease,
+    backdrop-filter 0.25s ease;
+}
+
+/* Re-arm the bar's own controls; see the pointer-events note above. */
+.topbar > * {
+  pointer-events: auto;
+}
+
+.who {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  overflow: hidden;
+  max-width: 400px;
+  opacity: 1;
+  transition:
+    max-width 0.3s ease,
+    opacity 0.2s ease,
+    margin 0.3s ease;
+}
+
+.topbar.scrolled .who {
+  max-width: 0;
+  opacity: 0;
+  margin-right: -12px;
+  pointer-events: none;
+}
+
+.avatar {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  flex: none;
+  background: var(--foreground);
+  border: 1px solid var(--rule-ink);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-fraunces), serif;
+  font-style: italic;
+  color: var(--background);
+  font-size: 16px;
+}
+
+.who-text {
+  white-space: nowrap;
+}
+
+.who-text b {
+  display: block;
+  font-size: 14.5px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.who-text span {
+  display: block;
+  font-size: 12.5px;
+  color: var(--muted-foreground);
+  line-height: 1.25;
+}
+
+.topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.topnav {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 13px;
+}
+
+/* Hover steps through all four faces and lands on italic Fraunces. */
+@keyframes font-cycle {
+  0% {
+    font-family: var(--font-plex-mono), monospace;
+    font-style: normal;
+  }
+  20% {
+    font-family: var(--font-archivo), sans-serif;
+    font-style: normal;
+  }
+  40% {
+    font-family: var(--font-satoshi), sans-serif;
+    font-style: normal;
+  }
+  60% {
+    font-family: var(--font-fraunces), serif;
+    font-style: normal;
+  }
+  80% {
+    font-family: var(--font-fraunces), serif;
+    font-style: italic;
+  }
+  100% {
+    font-family: var(--font-fraunces), serif;
+    font-style: italic;
+  }
+}
+
+.topnav a {
+  display: inline-block;
+  /* fixed width so the button does not resize as the face changes */
+  width: 84px;
+  text-align: center;
+  font-family: var(--font-plex-mono), monospace;
+  font-size: 13px;
+  letter-spacing: 0.02em;
+  padding: 10px 0;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  color: var(--foreground);
+  transition:
+    background 0.2s ease,
+    color 0.16s ease,
+    border-color 0.2s ease,
+    backdrop-filter 0.2s ease;
+}
+
+/* The current route. Neutral, not accent: blue is reserved for things you can
+ * act on, and the link to the page you are already on is not one of them. The
+ * underline is drawn rather than text-decoration so it sits clear of the
+ * descenders and survives the font cycle on hover. */
+.topnav a[aria-current="page"] {
+  position: relative;
+  font-weight: 500;
+}
+
+.topnav a[aria-current="page"]::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: 4px;
+  width: 22px;
+  height: 1px;
+  background: var(--foreground);
+}
+
+/* scrolled state adds blur only: no fill, no border, bar stays transparent */
+/* Standard property only. Writing the -webkit- alias alongside it makes
+ * Lightning CSS keep the prefixed one and drop the standard one, which loses
+ * the blur outright in browsers that only support the standard name. It adds
+ * whatever prefixes the browser targets need. */
+.topbar.scrolled .topnav a,
+.topbar.scrolled .cta {
+  backdrop-filter: blur(8px);
+}
+
+.topnav a:hover,
+.topbar.scrolled .topnav a:hover {
+  background: transparent;
+  border-color: transparent;
+  color: var(--foreground);
+  animation: font-cycle 0.6s steps(1) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .topnav a:hover,
+  .topbar.scrolled .topnav a:hover {
+    animation: none;
+  }
+}
+
+/* ---------- controls ---------- */
+.cta {
+  font-family: var(--font-plex-mono), monospace;
+  font-size: 12.5px;
+  letter-spacing: 0.03em;
+  background: var(--accent);
+  color: var(--on-accent);
+  padding: 10px 18px;
+  border-radius: 8px;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  align-self: flex-start;
+  font-family: var(--font-plex-mono), monospace;
+  font-size: 12.5px;
+  letter-spacing: 0.02em;
+  padding: 11px 18px;
+  border-radius: 999px;
+  border: 1px solid var(--foreground);
+  background: transparent;
+  color: var(--foreground);
+  transition:
+    background 0.16s ease,
+    color 0.16s ease,
+    border-color 0.16s ease;
+}
+
+.btn svg {
+  width: 13px;
+  height: 13px;
+  transition: transform 0.16s ease;
+}
+
+.btn:hover {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+}
+
+.btn:hover svg {
+  transform: translateX(2px);
+}
+
+/* ---------- flow spine ----------
+ * One dashed spine with numbered dots, shared by the homepage experience list,
+ * the /about experience and education lists, and the /projects/[slug]
+ * milestones. Three copies of this is how they drift.
+ */
+.flow {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  position: relative;
+}
+
+.flow::before {
+  content: "";
+  position: absolute;
+  left: 15px;
+  top: 10px;
+  bottom: 10px;
+  width: 1px;
+  /* dashes read lighter than a solid line of the same colour, so the spine
+   * needs more ink than the dividers, not the same amount */
+  background: repeating-linear-gradient(
+    0deg,
+    var(--spine-ink) 0 6px,
+    transparent 6px 12px
+  );
+}
+
+.flow-item {
+  display: grid;
+  grid-template-columns: 32px 1fr;
+  gap: 20px;
+  padding: 22px 0;
+  position: relative;
+}
+
+/* RevealItem is a framer-motion <li>, and framer's SSR pass writes its `initial`
+ * state into the markup as inline `opacity: 0; transform: translateY(24px)`.
+ * With scripting off nothing ever animates it back, so the whole timeline would
+ * render blank. Force the resting state when there is no script to run. */
+@media (scripting: none) {
+  .flow-item {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
+
+.flow-dot {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--background);
+  border: 1px solid var(--rule-ink);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1;
+  font-family: var(--font-plex-mono), monospace;
+  font-size: 11px;
+  color: var(--muted-foreground);
+  transition:
+    background 0.18s ease,
+    color 0.18s ease,
+    transform 0.18s ease;
+}
+
+/* the only accent in the block, and only while pointing at a row */
+.flow-item:hover .flow-dot {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+  transform: scale(1.08) rotate(-6deg);
+}
+
+.flow-body {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px 24px;
+}
+
+.flow-role {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.flow-role h3 {
+  font-size: 19px;
+  font-family: var(--font-archivo), sans-serif;
+  font-weight: 600;
+}
+
+.flow-org {
+  font-family: var(--font-plex-mono), monospace;
+  font-size: 12.5px;
+  color: var(--muted-foreground);
+  white-space: nowrap;
+}
+
+.flow-period {
+  font-family: var(--font-plex-mono), monospace;
+  font-size: 12px;
+  /* not --accent: blue read as "clickable" next to the links */
+  color: var(--muted-foreground);
+  white-space: nowrap;
+}
+
+.flow-points {
+  margin: 12px 0 0;
+  padding-left: 18px;
+  color: var(--muted-foreground);
+  font-size: 14.5px;
+  line-height: 1.6;
+  max-width: 66ch;
+  /* stops single-word orphan lines */
+  text-wrap: pretty;
+}
+
+.flow-points li {
+  margin-bottom: 4px;
+}
+
+.flow-points li::marker {
+  color: var(--accent);
+}
+
+/* ---------- fade to white ---------- */
+/* The paper texture is a fixed, full-viewport layer (app/paper.css), so it
+ * cannot be faded at a document position on its own. `.paper-fade` wraps
+ * everything after the folder stack and lays an opaque wash over the texture
+ * instead: transparent at the wrapper's top edge, solid white --fade-len
+ * further down, solid white for the rest of its height.
+ *
+ * A wrapper rather than an absolutely positioned sibling with `bottom: 0`.
+ * That was tried first and cannot work: per CSS 2.1 10.6.4, an abspos box with
+ * `top` and `height` auto and `bottom` given takes its height from its content
+ * and solves for `top`, so an empty div collapsed to zero at the very bottom of
+ * the page rather than stretching down from the stack. The wrapper's height is
+ * simply its content's, which is what we wanted from the box anyway.
+ *
+ * z-index: 0 on the wrapper is load-bearing: it makes the wrapper a stacking
+ * context so the wash's z-index: -1 stays behind the wrapper's own content
+ * instead of escaping and landing behind the paper layer.
+ *
+ * The footer lives outside #main and so outside this wrapper; it gets its own
+ * white backing below, keyed on [data-fade].
+ *
+ * Shared rather than homepage-only: /projects/[slug] ends the same way, on a
+ * rule and then the footer, and the two pages have to arrive at white by the
+ * same ramp or the footer looks like it belongs to a different site. */
+.paper-fade {
+  --fade-len: 110px;
+  position: relative;
+  z-index: 0;
+  /* Establishes a block formatting context so the last child's bottom margin
+   * cannot escape the wrapper. Without it the wash is only as tall as the
+   * content box: on /projects/[slug] the onward card's 88px bottom margin
+   * collapsed out, the white stopped at the card's edge, and 88px of bare grid
+   * paper showed between it and the footer's own white backing. */
+  display: flow-root;
+  /* The gradient is exactly this tall, so the padding is what keeps it clear of
+   * the content: the wash has finished resolving to solid white before the rule
+   * and the experience table begin. Without it the ramp ran under the heading
+   * and the section read as sitting half on paper. Its size is deliberate air
+   * in the same register as the intro's 190/200px. */
+  padding-top: var(--fade-len);
+}
+
+/* Full-bleed rather than inset: 0. #main is capped at --page-max, so on a very
+ * wide display a wrapper-width wash would leave two strips of texture down the
+ * sides. --zoom divides out the shell's zoom, which scales vw along with
+ * everything else. */
+.paper-fade::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: calc(100vw / var(--zoom));
+  margin-left: calc(-50vw / var(--zoom));
+  z-index: -1;
+  pointer-events: none;
+  /* two layers: the gradient itself, then a flat fill for the tail. The 1px
+   * overlap stops a hairline of texture showing at the seam when the two
+   * layers round to different device rows. */
+  background-image:
+    linear-gradient(to bottom, rgba(255, 255, 255, 0), #fff),
+    linear-gradient(#fff, #fff);
+  background-size:
+    100% var(--fade-len),
+    100% calc(100% - var(--fade-len) + 1px);
+  background-position:
+    0 0,
+    0 calc(var(--fade-len) - 1px);
+  background-repeat: no-repeat, no-repeat;
+}
+
+/* ---------- contacts footer ---------- */
+.contacts {
+  padding: 0 40px 40px;
+}
+
+/* A route that ends on `.paper-fade` above lays that wash inside #main, so it
+ * stops at #main's bottom edge and the footer would drop back onto the texture.
+ * This continues the white under the footer. [data-fade] is set by PaperShell
+ * for the routes that end this way: `/` below the folder stack, and
+ * `/projects/[slug]` below the sheet.
+ *
+ * Full-bleed, because `.paper-page > *` caps the footer at --page-max while the
+ * texture behind it covers the whole viewport. .contacts is position: relative
+ * with z-index: 1, so it is a stacking context and z-index: -1 sits behind the
+ * footer's own content without escaping to the page below. */
+.paper-page[data-fade] .contacts::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  width: calc(100vw / var(--zoom));
+  margin-left: calc(-50vw / var(--zoom));
+  top: 0;
+  bottom: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: #fff;
+}
+
+.foot-top-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 0 24px;
+  font-family: var(--font-plex-mono), monospace;
+  font-size: 13px;
+  color: var(--foreground);
+}
+
+.foot-talk {
+  font-family: var(--font-fraunces), serif;
+  font-style: italic;
+}
+
+.contacts h2 {
+  font-family: var(--font-fraunces), serif;
+  font-weight: 480;
+  font-size: clamp(28px, 3.4vw, 42px);
+  line-height: 1.08;
+  margin-top: 48px;
+}
+
+.foot-flex {
+  display: flex;
+  justify-content: center;
+  margin-top: 56px;
+}
+
+.foot-info {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 28px;
+}
+
+.foot-name-row {
+  display: flex;
+  gap: 56px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.foot-field {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  text-align: center;
+}
+
+.foot-name {
+  font-size: 22px;
+  color: var(--foreground);
+}
+
+.foot-field-label {
+  font-family: var(--font-plex-mono), monospace;
+  font-size: 12.5px;
+  color: var(--muted-foreground);
+}
+
+.foot-links {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  justify-content: center;
+  font-family: var(--font-plex-mono), monospace;
+  font-size: 13px;
+}
+
+.foot-links .btn {
+  border-radius: 8px;
+  border-color: transparent;
+  background: var(--muted);
+  color: var(--foreground);
+}
+
+.foot-links .btn:hover {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.foot-year {
+  margin-top: 56px;
+  font-family: var(--font-plex-mono), monospace;
+  font-size: 13px;
+  color: var(--muted-foreground);
+}
+
+/* ---------- narrow viewports ----------
+ * 880px is the only breakpoint on the site. Anything that needs to reflow
+ * earlier uses intrinsic sizing rather than a second media query.
+ */
+@media (max-width: 880px) {
+  .rule {
+    margin: 0 20px;
+  }
+
+  .topbar {
+    padding: 10px 12px;
+    min-height: 64px;
+  }
+
+  .topbar.scrolled {
+    background: color-mix(in srgb, var(--background) 94%, transparent);
+    border-bottom: 1px solid
+      color-mix(in srgb, var(--foreground) 10%, transparent);
+    backdrop-filter: blur(10px);
+  }
+
+  /* The complete navigation is the useful identity on a phone. Removing the
+     separate avatar prevents it from covering links at 320–390px widths. */
+  .who {
+    display: none;
+  }
+
+  .topnav {
+    gap: 4px;
+  }
+
+  .topbar-right {
+    margin-left: auto;
+    gap: 8px;
+  }
+
+  /* the 84px fixed width exists so the font cycle cannot resize the button.
+     There is no hover on touch, so it buys nothing here and costs 32px. */
+  .topnav a {
+    width: auto;
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 10px 8px;
+  }
+
+  .cta {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    padding: 10px;
+    white-space: nowrap;
+  }
+
+  /* long organisation names blew past the viewport at 375px */
+  .paper-fade {
+    --fade-len: 80px;
+  }
+
+  .flow-org,
+  .flow-period {
+    white-space: normal;
+  }
+
+  .contacts {
+    padding: 0 20px 48px;
+  }
+
+  .foot-name-row {
+    gap: 28px;
+  }
+}

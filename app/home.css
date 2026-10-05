@@ -1,0 +1,639 @@
+/*
+ * Homepage-only CSS: the folder stack and the intro.
+ *
+ * The shell, tokens, type roles, chrome, controls and the flow spine live in
+ * app/paper.css, which app/layout.tsx imports for every public route. Only the
+ * stack stays here, because none of it is portable: /projects gets a plain grid
+ * of quiet cards, not a stack of 640px sticky folders.
+ *
+ * Written as plain CSS rather than Tailwind utilities on purpose. The stack
+ * leans on calc() over inline custom properties, sticky positioning, and
+ * pseudo-element washes, none of which express well as utilities. See
+ * docs/homepage-redesign-spec.md §8.
+ *
+ * Several numbers here were arrived at by measurement and are load-bearing.
+ * docs/folder-stack-mechanics.md §10 lists them. Do not tidy them.
+ */
+
+/* ---------- intro ---------- */
+.intro {
+  padding: 190px 40px 200px;
+}
+
+.intro p {
+  font-family: var(--font-satoshi), var(--font-archivo), sans-serif;
+  font-size: 20px;
+  line-height: 1.5;
+  color: var(--muted-foreground);
+  max-width: 828px;
+}
+
+/* ---------- case row ---------- */
+.case-row {
+  display: flex;
+  align-items: center;
+  padding: 14px 40px;
+  font-family: var(--font-plex-mono), monospace;
+  font-size: 12px;
+  color: var(--muted-foreground);
+  letter-spacing: 0.02em;
+}
+
+.case-tail {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  flex: 1;
+}
+
+.case-tail .tags {
+  grid-column: 2;
+  justify-self: center;
+  text-align: center;
+}
+
+.case-tail .year {
+  grid-column: 3;
+  justify-self: end;
+  text-align: right;
+}
+
+/* ---------- folder stack ---------- */
+/* The bottom margin clears the stagger. `transform: translateY(--i * 17px)` is
+ * applied after layout, so the last card hangs (n - 1) * 17px below the stack's
+ * layout box -- 51px at n = 4. Without this the following <hr class="rule"> was
+ * drawn 51px INSIDE card 4's face: painted correctly, on top of the card, but
+ * reading as a stray line across the card rather than a section divider.
+ *
+ * Margin, not padding and not the ::after spacer. Per §4 margin sits outside the
+ * containing block, so it adds no sticky room and does not shift when the stack
+ * releases. The extra 80px mirrors the 80px above the stack. */
+.folder-stack {
+  position: relative;
+  padding: 0 40px;
+  /* The trailing (n - 1) * 17px is load-bearing and must stay: it clears the
+   * stagger, per the note above. The 32px in front of it is not -- it used to
+   * be 80px, mirroring the 80px above the stack, but that symmetry only made
+   * sense while the stack was followed directly by a rule. It is now followed
+   * by the stack's own 120px sticky spacer AND the fade band, so the three
+   * added up to ~400px of blank between the last card and the divider. */
+  margin: 80px 0 calc(32px + (var(--n) - 1) * 17px);
+}
+
+/* The last card's only sticky room (mechanics §4). 120px, as documented, but
+ * delivered as a flow spacer rather than padding-bottom on the container: a
+ * sticky box is constrained to its containing block's CONTENT box, so parent
+ * padding buys no sticky range at all. With padding-bottom, card N had exactly
+ * zero range and slid past the top instead of pinning (measured). A spacer
+ * grows the content box without growing card N's own margin box, so card N
+ * gets the full 120px. */
+.folder-stack::after {
+  content: "";
+  display: block;
+  height: 120px;
+}
+
+.folder {
+  /* identical on every card: a per-card top collapses the gaps on exit (§3) */
+  position: sticky;
+  top: 96px;
+  /* the stagger, as a transform so it stays out of sticky's math (§3) */
+  transform: translateY(calc(var(--i) * 17px));
+  height: 640px;
+  background-image: url("/textures/rice-paper.webp");
+  background-size: cover;
+  background-position: center;
+  /* stays fixed: .folder has a transform, so this resolves against the card,
+   * not the viewport. It costs nothing on scroll and is what keeps each tab's
+   * texture continuous with its card (mechanics §3). It does NOT transfer to
+   * .proj-card on /projects, which has no transform. */
+  background-attachment: fixed;
+  border: 1px solid var(--foreground);
+  border-radius: 14px;
+  box-shadow: 0 24px 48px -28px rgba(0, 0, 0, 0.35);
+  display: flex;
+  flex-direction: column;
+}
+
+/* No wash pseudo-element: rice-paper measures avg RGB (244.8, 242.8, 239.6),
+ * already light and near neutral (red minus blue is 5), so the texture reads
+ * fine unwashed. */
+
+/* keeps card content above the card's own background layers */
+.folder > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* card 1's tab supplies the top-left corner, so that corner is square (§5) */
+.folder-stack > .folder:first-child {
+  border-radius: 0 14px 14px 14px;
+}
+
+/* Tab geometry from the row count. --tab-step keeps the row inside the left
+ * 80% at any N, leaving the right 20% for the stacked rims (mechanics §8).
+ * At N = 4 this resolves to the measured 20% / calc(20% - 10px).
+ */
+.folder-tab {
+  --tab-step: calc(80% / var(--n));
+  position: absolute;
+  /* -44px with height 45px puts the tab's bottom edge 2px into the card.
+   * Mechanics §6 specifies 1px of overlap, which held while the page rendered
+   * at zoom 1. The wide-display zoom steps in app/paper.css scale the stagger
+   * (--i * 17px) by a fraction, so on cards 2 and 4 the card's own 1px top
+   * border rounded to a device row the tab's background did not reach, and it
+   * drew a hairline straight across the tab. A second px of overlap absorbs
+   * that rounding at every zoom step. */
+  top: -44px;
+  /* -1px backs out the padding-box offset so the borders are colinear (§6) */
+  left: calc(-1px + var(--i) * var(--tab-step));
+  height: 45px;
+  /* the 10px is the gap between tabs */
+  width: calc(var(--tab-step) - 10px);
+  background-image: inherit;
+  background-size: cover;
+  background-position: center;
+  /* same reasoning as .folder: resolves against the transformed card, and is
+   * what keeps the tab texture continuous with the card below it */
+  background-attachment: fixed;
+  border: 1px solid var(--foreground);
+  border-bottom: none;
+  border-radius: 14px 14px 0 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  font-family: var(--font-plex-mono), monospace;
+  font-size: 14px;
+  letter-spacing: 0.03em;
+  color: var(--foreground);
+  white-space: nowrap;
+  /* It is a <button> that scrolls the stack to this card (FolderTab), so it
+   * needs the button reset: no hover state by design, the tab should look
+   * exactly the same whether or not the pointer is over it. */
+  padding: 0;
+  appearance: none;
+  cursor: pointer;
+}
+
+.folder-tab:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -3px;
+}
+
+/* Card 1's tab needs no override at all; it uses the shared 14px 14px 0 0.
+ *
+ * It keeps its border-left. Mechanics §7 used to drop it: with the old
+ * semi-transparent rgba(120,120,120,.4) hairline, the tab's left border and the
+ * card's left border composited on the same pixel and read as a double line.
+ * The border is opaque now, and the tab is colinear with the card
+ * (tab.left - card.left === 0, §6), so the two hairlines render as one.
+ *
+ * It also keeps its rounded top-left. This rule used to square it
+ * (`border-radius: 0 14px 0 0`), which only made sense while `border-left` was
+ * gone: a curve with no left border to follow reads as a chipped corner. With
+ * the border back, that square corner was simply the odd one out, and it is the
+ * corner §5 relies on -- the card's own top-left is square, so the tab's rounded
+ * top-left IS the folder's outer corner. */
+
+.folder .case-row {
+  padding: 24px 40px 20px;
+}
+
+.proj-body {
+  display: grid;
+  grid-template-columns: minmax(280px, 40%) 1fr;
+  align-items: stretch;
+  gap: 0;
+  flex: 1;
+  min-height: 0;
+}
+
+.folder.flip .proj-body {
+  grid-template-columns: 1fr minmax(280px, 40%);
+}
+
+.folder.flip .proj-text {
+  order: 2;
+}
+
+.folder.flip .proj-visual {
+  order: 1;
+}
+
+.proj-text {
+  padding: 24px 40px 32px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 16px;
+  overflow: hidden;
+}
+
+.proj-name {
+  font-size: clamp(22px, 2.4vw, 30px);
+  line-height: 1.1;
+  letter-spacing: -0.005em;
+  font-weight: 600;
+  font-family: var(--font-archivo), sans-serif;
+}
+
+.proj-desc {
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--muted-foreground);
+  max-width: 42ch;
+  text-wrap: pretty;
+}
+
+.proj-visual {
+  padding: 0 40px 32px 40px;
+  display: flex;
+  /* centre, not stretch: the thumb declares its own ratio now (see below) */
+  align-items: center;
+  justify-content: center;
+  min-height: 0;
+}
+
+/* Fixed 4/3, same as `.px-thumb` on /projects.
+ *
+ * This used to stretch to the card, so its height was pinned at 544px while its
+ * width floated with the column: the frame measured 0.755:1 at a 900px viewport
+ * and 2.586:1 at 2560px. There was no ratio to design artwork against, and
+ * `cover` therefore cropped every image by a different amount at every width.
+ *
+ * height: 100% with aspect-ratio gives the ratio-derived width, and max-width
+ * clamps it back when the column is narrower than 725px, recomputing the height
+ * from the ratio. So the frame is 4/3 everywhere and tops out at 725 x 544. */
+.proj-thumb {
+  position: relative;
+  width: 100%;
+  /* 544px is the card's visual area: the 640px card less the case row and the
+   * 32px bottom padding, measured. Capping the width at 4/3 of that means the
+   * 4/3 box never asks for more height than the card has, so the ratio holds at
+   * every viewport width and `align-items: center` handles the slack. */
+  max-width: calc(544px * 4 / 3);
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  /* --rule-ink, not --border: --border measures 1.15:1 against the composited
+   * page and vanishes into the grain (design system §3) */
+  border: 1px solid var(--rule-ink);
+  background: color-mix(in srgb, var(--muted) 70%, transparent);
+}
+
+/* `contain`, matching /projects. Every cover image in the library is wider than
+ * this frame at every desktop width, so `cover` cropped the sides and threw
+ * away 4% to 33% of each shot, usually the wordmark. Nothing here is cropped
+ * now; see docs/paper-design-system.md §6. */
+.proj-thumb img {
+  object-fit: contain;
+  object-position: center;
+}
+
+.proj-thumb.is-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  text-align: center;
+  padding: 8px;
+  color: var(--muted-foreground);
+  font-family: var(--font-plex-mono), monospace;
+  font-size: 15px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+/* ---------- loading skeleton ----------
+ * app/loading.tsx mirrors the stack's resting geometry without any of its
+ * machinery: one card at the real 640px height with one tab, and no --i / --n,
+ * so there is no sticky, no stagger and no transform to go wrong. The inner
+ * layout reuses .case-row / .proj-body / .proj-text / .proj-visual, so the
+ * skeleton tracks the real card by construction rather than by copied numbers.
+ */
+.skel-stack {
+  position: relative;
+  padding: 0 40px;
+  margin: 80px 0;
+}
+
+.skel-folder {
+  position: relative;
+  height: 640px;
+  background-image: url("/textures/rice-paper.webp");
+  background-size: cover;
+  background-position: center;
+  border: 1px solid var(--foreground);
+  /* card 1's tab supplies the top-left corner, same as the real stack (§5) */
+  border-radius: 0 14px 14px 14px;
+  box-shadow: 0 24px 48px -28px rgba(0, 0, 0, 0.35);
+  display: flex;
+  flex-direction: column;
+}
+
+.skel-tab {
+  position: absolute;
+  /* 2px of overlap, same as the real tab above */
+  top: -44px;
+  /* -1px backs out the padding-box offset so the borders are colinear (§6) */
+  left: -1px;
+  height: 45px;
+  /* --tab-step at n = 4, less the 10px gap */
+  width: calc(20% - 10px);
+  background-image: url("/textures/rice-paper.webp");
+  background-size: cover;
+  background-position: center;
+  border: 1px solid var(--foreground);
+  border-bottom: none;
+  border-radius: 14px 14px 0 0;
+}
+
+/* ---------- career table ---------- */
+/* Was the shared .flow spine with bullets; it is its own block now because the
+ * columns only make sense here. /about and the project milestones still use
+ * .flow in app/paper.css. */
+/* Tight above the heading, generous below it. The heading belongs to the table
+ * under it, not to the fade band above it, so the air goes on the side that
+ * groups them: 24px up, 88px down (the .career margin below). The old 64/32
+ * split read the other way round and the heading floated toward the stack. */
+.experience {
+  padding: 24px 40px 20px;
+}
+
+/* One template, shared by the header and every row, so the columns cannot
+ * drift. minmax() on the text columns lets long orgs and focus lines wrap
+ * instead of pushing the last column off the sheet. */
+.career {
+  --career-cols: 52px minmax(200px, 1.5fr) minmax(140px, 0.9fr)
+    minmax(150px, 1.1fr) minmax(120px, 0.8fr);
+
+  /* Two secondary inks, both mixed off --foreground so they are neutral greys.
+   * NOT --muted-foreground (#64748b): that is a blue slate, and against the
+   * warm paper it was the one cool thing on the page.
+   *
+   * The alphas are the floor, not a taste call. Over white these composite to
+   * #4e4e4f and #6b6b6c, which clear WCAG AA (4.5:1) for 13.5px text at 7.6:1
+   * and 5.1:1. Anything under 56% alpha drops below AA -- do not lighten these
+   * without re-checking. */
+  --career-ink-2: color-mix(in srgb, var(--foreground) 72%, transparent);
+  --career-ink-3: color-mix(in srgb, var(--foreground) 60%, transparent);
+  /* Collapses with .sec-head's 32px margin-bottom rather than adding to it, so
+   * this number IS the gap under the heading. See .experience above. */
+  margin-top: 88px;
+}
+
+.career-head,
+.career-row {
+  display: grid;
+  grid-template-columns: var(--career-cols);
+  gap: 20px;
+  align-items: center;
+}
+
+/* The header has no cell for the monogram, so its first label spans that column
+ * and starts at the gutter. It used to sit in column 2 behind an empty spacer,
+ * which left it indented 60px while every other label sat flush with its own
+ * column -- the one label that was not where the eye expected it. */
+.career-head > :first-child {
+  grid-column: 1 / span 2;
+}
+
+/* No rule under the labels. The section already sits between two .rule
+ * dividers and the header now leads the block, so a third line 12px under the
+ * labels boxed them in and read as a table chrome the rows never continue --
+ * the rows themselves are unruled by design (see .career-row below). The row's
+ * own 22px of padding separates the labels from the first row. */
+/* Two ink levels, not one and not five. Full black on every cell flattened the
+ * table -- the role is only 17px, so with no tonal step it had nothing but a
+ * serif face to mark it as primary. The role keeps --foreground; the labels and
+ * the data drop to --career-ink-2. */
+.career-head {
+  font-family: var(--font-plex-mono), monospace;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--career-ink-2);
+}
+
+.career-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+/* No rule between rows. Four ruled rows read as a form to fill in; the column
+ * alignment and the monogram already separate them, so the whitespace does the
+ * work and the only line on the block is the header's. */
+.career-row {
+  padding: 22px 0;
+}
+
+/* Framer's SSR pass writes the `initial` state inline as opacity: 0. With
+ * scripting off nothing animates it back, so the table would render blank. */
+@media (scripting: none) {
+  .career-row {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
+
+.career-mark {
+  width: 52px;
+  height: 44px;
+  border-radius: 8px;
+  background: #fff;
+  border: 1px solid color-mix(in srgb, var(--foreground) 14%, transparent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 5px;
+  overflow: hidden;
+  text-decoration: none;
+  transition:
+    border-color 160ms ease,
+    box-shadow 160ms ease,
+    transform 160ms ease;
+}
+
+.career-mark:hover {
+  border-color: color-mix(in srgb, var(--foreground) 30%, transparent);
+  box-shadow: 0 5px 14px color-mix(in srgb, var(--foreground) 8%, transparent);
+  transform: translateY(-1px);
+}
+
+.career-mark:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.career-mark img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+/* qualified so it beats the shell's heading reset */
+.paper-page .career-role h3 {
+  font-size: 17px;
+  line-height: 1.3;
+  margin: 0;
+  text-wrap: balance;
+}
+
+.career-org {
+  margin: 4px 0 0;
+  font-size: 13.5px;
+  line-height: 1.4;
+  color: var(--career-ink-2);
+}
+
+.career-org a:hover {
+  color: var(--foreground);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* One step lighter again: it qualifies the org, it is not the org. */
+.career-org-note {
+  color: var(--career-ink-3);
+}
+
+.career-meta {
+  display: contents;
+}
+
+.career-years,
+.career-focus,
+.career-location {
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: var(--career-ink-2);
+  text-wrap: pretty;
+}
+
+.career-years {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Below the table's own breakpoint the five columns stop fitting long before
+ * the page does, so the row folds into avatar + stacked text and the header
+ * has nothing left to label. */
+@media (max-width: 1080px) {
+  .career-head {
+    display: none;
+  }
+
+  .career-row {
+    grid-template-columns: 52px 1fr;
+    gap: 6px 16px;
+    align-items: start;
+  }
+
+  .career-mark {
+    grid-row: span 2;
+  }
+
+  /* the four columns become one wrapped sentence, so they need a real box */
+  .career-meta {
+    display: block;
+    grid-column: 2;
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--career-ink-2);
+  }
+
+  /* The only thing in the table still lightened. These are separators between
+   * the folded columns, not text; at full black four slashes per row compete
+   * with the words they divide. */
+  .career-years::after,
+  .career-focus::after {
+    content: " / ";
+    color: color-mix(in srgb, var(--foreground) 35%, transparent);
+  }
+}
+
+/* ---------- narrow viewports ---------- */
+@media (max-width: 880px) {
+  .intro {
+    padding: 44px 20px 36px;
+  }
+
+  .intro p {
+    font-size: 18px;
+  }
+
+  .case-row {
+    padding: 14px 20px;
+  }
+
+  /* cards are static here (transform: none), so no stagger to clear */
+  .folder-stack {
+    padding: 0 20px;
+    margin-top: 40px;
+    margin-bottom: 40px;
+  }
+
+  /* cards go static and stack vertically; tabs would have nowhere to sit */
+  .folder {
+    height: auto;
+    position: relative;
+    top: 0 !important;
+    transform: none !important;
+    margin-bottom: 24px;
+  }
+
+  .folder-tab {
+    display: none;
+  }
+
+  .folder .case-row {
+    padding: 24px 20px 16px;
+  }
+
+  .proj-body,
+  .folder.flip .proj-body {
+    grid-template-columns: 1fr;
+  }
+
+  .folder.flip .proj-text,
+  .folder.flip .proj-visual {
+    order: initial;
+  }
+
+  .proj-text {
+    padding: 8px 20px 24px;
+  }
+
+  .proj-visual {
+    padding: 8px 20px 24px;
+  }
+
+  .proj-thumb {
+    aspect-ratio: 4 / 3;
+  }
+
+  .experience {
+    padding: 20px 20px 20px;
+  }
+
+  .career {
+    margin-top: 56px;
+  }
+
+  /* cards go static below 880px, so the skeleton does too */
+  .skel-stack {
+    padding: 0 20px;
+    margin: 40px 0;
+  }
+
+  .skel-folder {
+    height: auto;
+    min-height: 420px;
+    border-radius: 14px;
+  }
+
+  .skel-tab {
+    display: none;
+  }
+}

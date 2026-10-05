@@ -6,7 +6,7 @@ import type { Project } from "@/lib/db";
 import { formatType } from "@/lib/format";
 import ProjectCard from "@/components/ProjectCard";
 import ProjectFilters from "@/components/ProjectFilters";
-import Reveal from "@/components/motion/Reveal";
+import RevealItem from "@/components/home/RevealItem";
 
 type Props = {
   projects: Project[];
@@ -43,7 +43,7 @@ export default function ProjectsBrowser({ projects, types, techs }: Props) {
     () =>
       projects.filter(
         (p) =>
-          (!type || p.type === type) &&
+          (!type || p.types.includes(type)) &&
           (!tech || p.tech_stack.includes(tech)),
       ),
     [projects, type, tech],
@@ -59,35 +59,57 @@ export default function ProjectsBrowser({ projects, types, techs }: Props) {
   return (
     <>
       {(types.length > 0 || techs.length > 0) && (
-        <Reveal delay={0.05}>
-          <div className="mt-8">
-            <ProjectFilters
-              types={types}
-              techs={techs}
-              activeType={type}
-              activeTech={tech}
-              onChange={apply}
-            />
-          </div>
-        </Reveal>
+        <div className="px-filters">
+          <ProjectFilters
+            types={types}
+            techs={techs}
+            activeType={type}
+            activeTech={tech}
+            onChange={apply}
+          />
+          {activeFilters && (
+            <p className="px-summary">
+              <span>
+                Showing {filtered.length} of {projects.length}, filtered by{" "}
+                {activeFilters}.
+              </span>
+              <button
+                type="button"
+                className="btn"
+                onClick={() => apply({})}
+              >
+                Clear filters
+              </button>
+            </p>
+          )}
+        </div>
       )}
 
       {filtered.length === 0 ? (
-        <Reveal delay={0.1}>
-          <p className="mt-10 text-sm text-muted-foreground">
+        <div className="px-empty">
+          <p>
             {activeFilters
-              ? `No projects match ${activeFilters}.`
+              ? "No projects match these filters."
               : "No projects yet."}
           </p>
-        </Reveal>
-      ) : (
-        <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {filtered.map((p, i) => (
-            <Reveal key={p.id} delay={Math.min(i, 5) * 0.08}>
-              <ProjectCard project={p} />
-            </Reveal>
-          ))}
+          {activeFilters && (
+            <button type="button" className="btn" onClick={() => apply({})}>
+              Clear filters
+            </button>
+          )}
         </div>
+      ) : (
+        <ul className="px-grid">
+          {filtered.map((p, i) => (
+            <RevealItem
+              key={p.id}
+              className="px-card-wrap"
+              delay={Math.min(i * 0.06, 0.3)}
+            >
+              <ProjectCard project={p} eager={i < 3} />
+            </RevealItem>
+          ))}
+        </ul>
       )}
     </>
   );

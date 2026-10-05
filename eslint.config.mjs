@@ -11,10 +11,13 @@ const eslintConfig = defineConfig([
   globalIgnores([
     // Default ignores of eslint-config-next:
     ".next/**",
+    // verification builds (NEXT_DIST_DIR in next.config.ts)
+    ".next-*/**",
     "out/**",
     "build/**",
     "next-env.d.ts",
-    // Claude Code skill scripts, not project code:
+    // Local agent skill scripts, not project code:
+    ".agents/**",
     ".claude/**",
   ]),
 ]);

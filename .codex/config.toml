@@ -1,0 +1,5 @@
+[mcp_servers.21st]
+url = "https://21st.dev/api/mcp"
+
+[mcp_servers.21st.http_headers]
+x-api-key = "21st_sk_b5ef71c19c834df4e4069257023d685a330a2ea1139411ce476641ae3c14bc0c"

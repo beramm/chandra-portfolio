@@ -6,8 +6,8 @@ export const bio = [
 export const experience = [
   {
     period: "Mar 2026 — Present",
-    title: "Student",
-    org: "Apple Developer Academy, Bali",
+    title: "iOS Developer",
+    org: "Apple Developer Academy @ BINUS, Bali",
     points: [
       "Selected for the highly competitive international Apple Developer Academy Bali 2026 program.",
       "Building iOS apps with Swift, SwiftUI, and Xcode through challenge-based, user-centered product development.",
@@ -47,8 +47,8 @@ export const education = {
 };
 
 export const highlights = [
-  "1st place — IT Days Web Development Competition, Sanata Dharma University (2024)",
-  "Top-10 Indonesia — IEEEXtreme 17.0, 24-hour global coding competition (2023)",
+  "1st place, IT Days Web Development Competition, Sanata Dharma University (2024)",
+  "Top-10 Indonesia, IEEEXtreme 17.0, 24-hour global coding competition (2023)",
   "Certified TensorFlow Developer (DeepLearning.AI)",
 ];
 

@@ -58,7 +58,7 @@ export default function ImageCarousel({ images, alt }: Props) {
       <div
         ref={trackRef}
         onScroll={handleScroll}
-        className="flex snap-x snap-mandatory overflow-x-auto rounded-lg border border-border bg-muted [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        className="flex snap-x snap-mandatory overflow-x-auto bg-muted [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
         aria-roledescription="carousel"
         aria-label={`${alt} images`}
       >
@@ -88,7 +88,7 @@ export default function ImageCarousel({ images, alt }: Props) {
             onClick={() => scrollTo(index - 1)}
             disabled={index === 0}
             aria-label="Previous image"
-            className="absolute left-3 top-1/2 -translate-y-1/2 rounded-full bg-background/80 p-2 text-foreground opacity-0 shadow transition-opacity hover:bg-background focus-visible:opacity-100 disabled:hidden group-hover:opacity-100"
+            className="absolute left-3 top-1/2 -translate-y-1/2 rounded-full bg-background/80 p-2 text-foreground opacity-0 shadow transition-[opacity,background-color,color] hover:bg-accent hover:text-on-accent focus-visible:opacity-100 disabled:hidden group-hover:opacity-100"
           >
             <ChevronLeft />
           </button>
@@ -97,7 +97,7 @@ export default function ImageCarousel({ images, alt }: Props) {
             onClick={() => scrollTo(index + 1)}
             disabled={index === images.length - 1}
             aria-label="Next image"
-            className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full bg-background/80 p-2 text-foreground opacity-0 shadow transition-opacity hover:bg-background focus-visible:opacity-100 disabled:hidden group-hover:opacity-100"
+            className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full bg-background/80 p-2 text-foreground opacity-0 shadow transition-[opacity,background-color,color] hover:bg-accent hover:text-on-accent focus-visible:opacity-100 disabled:hidden group-hover:opacity-100"
           >
             <ChevronRight />
           </button>
@@ -110,8 +110,8 @@ export default function ImageCarousel({ images, alt }: Props) {
                 onClick={() => scrollTo(i)}
                 aria-label={`Go to image ${i + 1}`}
                 aria-current={i === index}
-                className={`h-1.5 rounded-full transition-all ${
-                  i === index ? "w-5 bg-accent" : "w-1.5 bg-background/70"
+                className={`h-1.5 rounded-full transition-[width,background-color] hover:bg-accent ${
+                  i === index ? "w-5 bg-foreground" : "w-1.5 bg-foreground/35"
                 }`}
               />
             ))}

@@ -21,13 +21,9 @@ export default function ProjectFilters({
   const segments = ["", ...types];
 
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3">
+    <div className="px-filter-row">
       {types.length > 0 && (
-        <div
-          role="tablist"
-          aria-label="Filter by type"
-          className="inline-flex flex-wrap items-center gap-1 rounded-full border border-border bg-muted/40 p-1"
-        >
+        <div role="tablist" aria-label="Filter by type" className="px-chips">
           {segments.map((t) => {
             const active = (activeType ?? "") === t;
             return (
@@ -39,20 +35,19 @@ export default function ProjectFilters({
                 onClick={() =>
                   onChange({ type: t || undefined, tech: activeTech })
                 }
-                className={`relative rounded-full px-4 py-1.5 text-sm transition-colors ${
-                  active
-                    ? "text-foreground"
-                    : "text-muted-foreground hover:text-foreground"
-                }`}
+                className="px-chip"
               >
+                {/* Shared-layout fill: slides between chips instead of cutting.
+                    Ink, not accent, per design system §8. */}
                 {active && (
                   <motion.span
+                    aria-hidden
                     layoutId="type-segment"
                     transition={{ type: "spring", bounce: 0.2, duration: 0.5 }}
-                    className="absolute inset-0 rounded-full bg-background shadow-sm ring-1 ring-border"
+                    className="px-chip-fill"
                   />
                 )}
-                <span className="relative z-10">
+                <span className="px-chip-label">
                   {t ? formatType(t) : "All"}
                 </span>
               </button>
@@ -62,10 +57,11 @@ export default function ProjectFilters({
       )}
 
       {techs.length > 0 && (
-        <label className="group flex items-center gap-2 text-sm text-muted-foreground">
-          <span className="text-xs uppercase tracking-wide">Tech</span>
-          <span className="relative">
+        <label className="px-tech">
+          <span>Tech</span>
+          <span className="px-select-wrap">
             <select
+              className="px-select"
               value={activeTech ?? ""}
               onChange={(e) =>
                 onChange({
@@ -73,7 +69,6 @@ export default function ProjectFilters({
                   tech: e.target.value || undefined,
                 })
               }
-              className="cursor-pointer appearance-none rounded-full border border-border bg-transparent py-1.5 pl-4 pr-9 text-sm text-foreground outline-none transition-colors hover:border-accent focus:border-accent"
             >
               <option value="">All</option>
               {techs.map((t) => (
@@ -92,7 +87,7 @@ export default function ProjectFilters({
               strokeLinecap="round"
               strokeLinejoin="round"
               aria-hidden
-              className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-muted-foreground transition-colors group-hover:text-foreground"
+              className="px-select-chevron"
             >
               <path d="M6 9l6 6 6-6" />
             </svg>

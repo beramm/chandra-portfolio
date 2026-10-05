@@ -1,6 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
-import { getProjects } from "@/lib/db";
+import { getAllProjects } from "@/lib/db";
 import { formatType } from "@/lib/format";
 import DeleteProjectButton from "@/components/admin/DeleteProjectButton";
 import LogoutButton from "@/components/admin/LogoutButton";
@@ -8,7 +8,7 @@ import LogoutButton from "@/components/admin/LogoutButton";
 export const dynamic = "force-dynamic";
 
 export default async function AdminProjectsPage() {
-  const projects = await getProjects();
+  const projects = await getAllProjects();
 
   return (
     <main className="mx-auto w-full max-w-3xl px-4 py-16">
@@ -53,9 +53,16 @@ export default async function AdminProjectsPage() {
                 <div className="h-10 w-16 rounded bg-muted" />
               )}
               <div className="min-w-0 flex-1">
-                <p className="truncate font-medium">{p.name}</p>
+                <p className="truncate font-medium">
+                  {p.name}
+                  {!p.is_public && (
+                    <span className="ml-2 rounded-full bg-muted px-2 py-0.5 text-[10px] font-normal uppercase tracking-wide text-muted-foreground">
+                      Archived
+                    </span>
+                  )}
+                </p>
                 <p className="truncate text-xs text-muted-foreground">
-                  {formatType(p.type)} · /{p.slug}
+                  {p.types.map(formatType).join(", ") || "No type"} · /{p.slug}
                 </p>
               </div>
               <Link

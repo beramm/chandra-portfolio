@@ -107,3 +107,37 @@
 - [x] `npm run lint` + `npm run build` pass; DB smoke test: array insert/update/filter verified against live DB (temp row cleaned up)
 - [ ] Manual browser checks: admin tech tags flow, filters combined, smooth scroll from `/projects` → `/#contact`, skeletons on throttled load
 - [ ] Fill in `tech_stack` for the 5 seeded projects via `/admin` (all currently `{}`)
+
+## Phase 11 — Project detail page as a case study
+
+Spec: `docs/project-detail-spec.md` · Prompt: `docs/IMPLEMENT-PROMPT-PROJECT-DETAIL.md`
+Prototype: https://claude.ai/code/artifact/d1725d98-798a-40a8-bb83-73b0b38647e8
+
+Research: nine portfolios read directly. Studio case studies carry the real
+template; none of the five showed a metric and none had an architecture diagram,
+so those two are the differentiators rather than catch-up work.
+
+- [x] `role text`, `outcomes jsonb`, `limitations text[]`, `architecture_image_url text` — idempotent ALTERs in `scripts/migrate.ts`, all defaulting empty
+- [x] `lib/db.ts` — `Outcome` type, four fields on `Project`, create/update signatures + INSERT/UPDATE column lists
+- [x] `lib/validate.ts` — `parseOutcomes` (drops figureless entries, caps at 3), limitations cap 8, role cap 80, diagram URL validated
+- [x] Admin: new `OutcomesInput` (reorder/remove, hard cap 3), Role field, diagram upload via existing Blob route, Limitations textarea (one per line)
+- [x] `tsc --noEmit`, `npm run lint`, `npm run build` pass
+- [x] **`npm run migrate`** — run against the live Neon DB; all four columns present
+- [x] Fill the new fields for Rice Leaf Disease Classification — `scripts/seed-rice-leaf.ts` writes role, outcomes and limitations from figures the row already stored. The diagram is an upload, so `architecture_image_url` is still empty and has to come from `/admin`
+- [x] Un-comment `ProjectTimeline` in `app/projects/[slug]/page.tsx` — the heading moved out to the page's section rail, Problem and Approach now pair side by side
+- [x] Masthead: meta triplet (`types` · `year` · `role`) replaces the `<dl>`; problem statement replaces the paragraph stack
+- [x] Outcome strip, three across, hidden when `outcomes` is empty
+- [x] Architecture section, full sheet width in an `overflow-x: auto` container, hidden when unset
+- [x] Limitations list, hidden when empty
+- [x] `getAdjacentProjects(slug)` in `lib/db.ts` + named next-project card + prev/next in `.pd-top`, wrapping at both ends
+- [x] `app/projects/[slug]/loading.tsx` updated to mirror the new section order
+- [x] Decided: `gallery_images` become a "From the build." strip below the timeline, as plates on a grid rather than slides
+- [x] Built: 220px label rail per spec §3, pending a look at `.sec-head` as the alternative
+- [x] Acceptance pass — `ai-transaction-tracker` (none of the new fields) renders one rule and no empty strips; sheet content box measures 1248px at 1440; only the diagram scrolls sideways; both §8 colour audits clean
+
+Open on this phase:
+
+- [ ] Upload a real architecture diagram for Rice Leaf via `/admin`
+- [ ] Confirm the label rail, or swap the sections to `.sec-head`
+- [ ] `components/ImageCarousel.tsx` is now unused; keep or delete
+- [ ] Not ours: Next 16's `dangerouslyAllowLocalIP` SSRF guard rejects every remote image on a NAT64 network (the Blob host resolves to `64:ff9b::/96`, which `isPrivateIp` flags). Local-only, fine on Vercel

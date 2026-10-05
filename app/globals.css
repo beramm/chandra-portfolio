@@ -1,8 +1,10 @@
 @import "tailwindcss";
 
-@custom-variant dark (&:where(.dark, .dark *));
-
 :root {
+  /* light only: no theme toggle, no prefers-color-scheme handling. This also
+   * keeps native UI (scrollbars, form controls) light on a dark-set OS. */
+  color-scheme: light;
+
   --background: #fafafa;
   --foreground: #09090b;
   --card: #ffffff;
@@ -11,18 +13,6 @@
   --muted-foreground: #64748b;
   --border: #e4e4e7;
   --accent: #2563eb;
-  --on-accent: #ffffff;
-}
-
-.dark {
-  --background: #09090b;
-  --foreground: #fafafa;
-  --card: #18181b;
-  --card-foreground: #fafafa;
-  --muted: #27272a;
-  --muted-foreground: #a1a1aa;
-  --border: #27272a;
-  --accent: #3b82f6;
   --on-accent: #ffffff;
 }
 
@@ -70,5 +60,89 @@ h4 {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+}
+
+/* ---------- splash ----------
+ * Rendered by the server and animated in CSS on purpose. As a mounted-on-effect
+ * client overlay it could only appear after hydration, so Safari painted the
+ * page, dropped the splash on top of it, then lifted it again. Server markup
+ * plus a CSS animation means the splash is already covering the page in the
+ * first frame, which is the point: it covers hydration, and `SplashScreen`
+ * lifts it once hydration is actually done. The inline script in
+ * app/layout.tsx sets data-splash="skip" before paint when the splash should
+ * not run at all.
+ */
+.splash {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--background);
+  transition: transform 0.5s cubic-bezier(0.76, 0, 0.24, 1);
+  /* Safety net only. The lift normally comes from `.is-out`, which
+   * SplashScreen adds once React has hydrated; this fires only if that never
+   * happens (a JS error, a chunk that fails to load) so the page can never be
+   * left under the cover. */
+  animation: splash-lift 0.5s cubic-bezier(0.76, 0, 0.24, 1) 6s forwards;
+}
+
+/* The real exit: covers the page until hydration is done, then slides away. */
+.splash.is-out {
+  transform: translateY(-100%);
+  animation: none;
+}
+
+.splash-mask {
+  overflow: hidden;
+}
+
+.splash-word {
+  animation: splash-rise 0.6s cubic-bezier(0.33, 1, 0.68, 1) both;
+}
+
+.splash-dot {
+  color: var(--accent);
+  animation: splash-dot 0.3s ease 0.5s both;
+}
+
+@keyframes splash-lift {
+  to {
+    transform: translateY(-100%);
+    pointer-events: none;
+  }
+}
+
+@keyframes splash-rise {
+  from {
+    transform: translateY(110%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+@keyframes splash-dot {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* Already seen this session, or an admin route: hidden before the first paint
+ * by the attribute the inline script sets on <html>. An attribute, not a class,
+ * because React owns <html className> and rewriting it before hydration made
+ * React report a mismatch. */
+html[data-splash="skip"] .splash {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .splash {
+    display: none;
   }
 }
