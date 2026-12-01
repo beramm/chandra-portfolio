@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import ScrollHeader from "@/components/home/ScrollHeader";
@@ -27,7 +28,15 @@ export default function HomeNav() {
     <ScrollHeader>
       <div className="who">
         <div className="avatar" aria-hidden>
-          B
+          <Image
+            src="/bram-avatar-frame-6.png"
+            width={361}
+            height={292}
+            sizes="48px"
+            alt=""
+            loading="eager"
+            unoptimized
+          />
         </div>
         <div className="who-text">
           <b>Bram Raiskay Chandra</b>

@@ -223,19 +223,17 @@
 }
 
 .avatar {
-  width: 38px;
-  height: 38px;
-  border-radius: 50%;
+  width: 48px;
   flex: none;
-  background: var(--foreground);
-  border: 1px solid var(--rule-ink);
   display: flex;
   align-items: center;
   justify-content: center;
-  font-family: var(--font-fraunces), serif;
-  font-style: italic;
-  color: var(--background);
-  font-size: 16px;
+}
+
+.avatar img {
+  display: block;
+  width: 100%;
+  height: auto;
 }
 
 .who-text {

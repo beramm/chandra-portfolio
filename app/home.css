@@ -17,6 +17,11 @@
 
 /* ---------- intro ---------- */
 .intro {
+  display: grid;
+  grid-template-columns: minmax(0, 828px) minmax(280px, 400px);
+  align-items: center;
+  justify-content: space-between;
+  gap: clamp(48px, 7vw, 112px);
   padding: 190px 40px 200px;
 }
 
@@ -26,6 +31,13 @@
   line-height: 1.5;
   color: var(--muted-foreground);
   max-width: 828px;
+}
+
+.intro-portrait {
+  display: block;
+  width: 100%;
+  height: auto;
+  justify-self: end;
 }
 
 /* ---------- case row ---------- */
@@ -556,11 +568,19 @@
 /* ---------- narrow viewports ---------- */
 @media (max-width: 880px) {
   .intro {
+    grid-template-columns: 1fr;
+    justify-items: center;
+    gap: 32px;
     padding: 44px 20px 36px;
   }
 
   .intro p {
     font-size: 18px;
+  }
+
+  .intro-portrait {
+    width: min(280px, 82vw);
+    justify-self: center;
   }
 
   .case-row {

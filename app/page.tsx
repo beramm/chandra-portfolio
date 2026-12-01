@@ -1,4 +1,5 @@
 import "./home.css";
+import Image from "next/image";
 import { getFeaturedProjects } from "@/lib/db";
 import FolderStack from "@/components/home/FolderStack";
 import ExperienceTimeline from "@/components/home/ExperienceTimeline";
@@ -15,6 +16,17 @@ export default async function HomePage() {
     <>
       <section className="intro">
         <p>{intro}</p>
+        <Image
+          className="intro-portrait"
+          src="/bram-portrait-doodle.png"
+          width={480}
+          height={334}
+          alt=""
+          aria-hidden="true"
+          sizes="(max-width: 880px) 280px, 400px"
+          loading="eager"
+          unoptimized
+        />
       </section>
 
       <hr className="rule" />
