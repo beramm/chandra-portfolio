@@ -12,7 +12,7 @@ import { experience } from "@/content/about";
  */
 
 export const intro =
-  "TensorFlow Developer certified, with a background in machine learning and a real crush on AI. That got me onto an R&D team as an AI Engineer, cutting agent latency and roughly halving a product's running cost, then shipping full-stack apps on Google Cloud. Now at the Apple Developer Academy Bali, picking up the AI and ML frameworks that come with iOS.";
+  "TensorFlow Developer certified, with a background in machine learning and a real crush on AI. That got me onto an R&D team as an AI Engineer, improving response times for AI assistants and roughly halving an itinerary's running cost, then shipping full-stack apps on Google Cloud. Now at the Apple Developer Academy Bali, picking up the AI and ML frameworks that come with iOS.";
 
 export type TimelineEntry = {
   title: string;
@@ -71,7 +71,7 @@ export const timeline: TimelineEntry[] = [
     location: "Remote, Indonesia",
     logo: "/logos/bangkit-academy.png",
     logoAlt: "Bangkit Academy logo",
-    orgUrl: "https://bangkit.academy/",
+    orgUrl: "https://grow.google/intl/id_id/ai-skills/",
   },
 ];
 

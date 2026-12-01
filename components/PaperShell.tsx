@@ -32,10 +32,15 @@ export default function PaperShell({
   }
 
   // Routes that end by fading the paper ground out to white: the homepage below
-  // the folder stack, and a project page below the sheet. The wash itself lives
-  // in the page, but the footer sits outside #main and needs its own white
-  // backing keyed off this (app/paper.css).
-  const fades = pathname === "/" || /^\/projects\/[^/]+$/.test(pathname);
+  // the folder stack, the About page below its skills, the projects index below
+  // its grid, and a project page below the sheet. The wash itself lives in the
+  // page, but the footer sits outside #main and needs its own white backing
+  // keyed off this (app/paper.css).
+  const fades =
+    pathname === "/" ||
+    pathname === "/about" ||
+    pathname === "/projects" ||
+    /^\/projects\/[^/]+$/.test(pathname);
 
   return (
     <div className="paper-page flex-1" data-fade={fades ? "" : undefined}>

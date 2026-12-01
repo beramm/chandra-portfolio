@@ -286,7 +286,7 @@ The four milestones are useful but wordy. Each should state the bottleneck, the 
 Use one or two latency outcomes. Do not fill several cells with different descriptions of the same improvement. The current content supports:
 
 - first response text in under one second with streaming;
-- full response reduced from more than 20 seconds to about four seconds.
+- full response time reduced by almost 90%;
 
 An architecture diagram would add more value here than another paragraph. It should show the client, backend, feature router, tools, storage, and Gemini connections.
 
@@ -299,7 +299,7 @@ An architecture diagram would add more value here than another paragraph. It sho
 - Limitation: the Gemini Live approach carries ongoing model cost.
 - Reflection: agent flow design affects latency. Asking the agent to produce JSON adds delay, while moving formatting into backend code shortens the response path.
 
-Use `Under 1 second` to first response text as the clearest headline result. Keep the reduction from more than 20 seconds to about four seconds in the timeline, where the full context fits.
+Use `Almost 90%` lower full-response time and `Under 1 second` to first response text as the two headline results.
 
 ### Australian Company Profile Website
 

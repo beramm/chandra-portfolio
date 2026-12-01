@@ -65,15 +65,15 @@ Ship this with the app's existing blue-accent system.
 
 Existing tokens, already defined:
 
-| Token | Light | Role in this design |
-| --- | --- | --- |
-| `--background` | `#fafafa` | base under the paper texture |
-| `--foreground` | `#09090b` | primary text, avatar fill, solid CTA |
-| `--muted` | `#e8ecf0` | thumbnail placeholders, footer button fill |
-| `--muted-foreground` | `#64748b` | secondary text, labels, tags, captions |
-| `--border` | `#e4e4e7` | hairlines: dividers, card borders, tab borders |
-| `--card` | `#ffffff` | reserved, surfaces that must read pure white |
-| `--accent` | `#2563eb` | the blue: eyebrows, hover fills, list markers, links |
+| Token                | Light     | Role in this design                                  |
+| -------------------- | --------- | ---------------------------------------------------- |
+| `--background`       | `#fafafa` | base under the paper texture                         |
+| `--foreground`       | `#09090b` | primary text, avatar fill, solid CTA                 |
+| `--muted`            | `#e8ecf0` | thumbnail placeholders, footer button fill           |
+| `--muted-foreground` | `#64748b` | secondary text, labels, tags, captions               |
+| `--border`           | `#e4e4e7` | hairlines: dividers, card borders, tab borders       |
+| `--card`             | `#ffffff` | reserved, surfaces that must read pure white         |
+| `--accent`           | `#2563eb` | the blue: eyebrows, hover fills, list markers, links |
 
 There are no `.dark` variants; the tokens above are the whole palette.
 Nothing new to define.
@@ -82,15 +82,15 @@ Nothing new to define.
 
 If you are reading prototype CSS, translate as you go:
 
-| Prototype | Use instead |
-| --- | --- |
-| `--paper` | `--background` |
-| `--paper-2` | `--muted` |
-| `--ink` | `--foreground` |
-| `--ink-soft` | `--muted-foreground` |
-| `rgba(120,120,120,.4)` | `--border` |
-| `--indigo` (accent) | `--accent` |
-| `--ochre` (markers, badges) | `--accent` |
+| Prototype                   | Use instead          |
+| --------------------------- | -------------------- |
+| `--paper`                   | `--background`       |
+| `--paper-2`                 | `--muted`            |
+| `--ink`                     | `--foreground`       |
+| `--ink-soft`                | `--muted-foreground` |
+| `rgba(120,120,120,.4)`      | `--border`           |
+| `--indigo` (accent)         | `--accent`           |
+| `--ochre` (markers, badges) | `--accent`           |
 
 So: the ochre list markers and the indigo eyebrow/hover both become the blue
 accent. One accent colour for the whole page, not three.
@@ -106,12 +106,12 @@ and the paper texture may stay warm; text may not.
 
 Four faces, each with a job:
 
-| Face | Role |
-| --- | --- |
+| Face             | Role                                              |
+| ---------------- | ------------------------------------------------- |
 | Fraunces (serif) | Section headings, avatar monogram, italic accents |
-| Archivo | Body copy, project titles, footer heading |
-| Satoshi | The intro paragraph only |
-| IBM Plex Mono | Labels, tags, years, tab text, buttons, nav |
+| Archivo          | Body copy, project titles, footer heading         |
+| Satoshi          | The intro paragraph only                          |
+| IBM Plex Mono    | Labels, tags, years, tab text, buttons, nav       |
 
 Archivo is already loaded. Add the other three via `next/font/google` in
 `app/layout.tsx` and expose them as CSS vars, matching the existing pattern.
@@ -150,12 +150,20 @@ body {
   background-attachment: fixed;
   background-repeat: no-repeat;
 }
-body::before {           /* white wash over the texture */
-  content: ""; position: fixed; inset: 0;
-  pointer-events: none; z-index: 0;
-  background: #ffffff; opacity: .5;
+body::before {
+  /* white wash over the texture */
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background: #ffffff;
+  opacity: 0.5;
 }
-body > * { position: relative; z-index: 1; }  /* keep content above the wash */
+body > * {
+  position: relative;
+  z-index: 1;
+} /* keep content above the wash */
 ```
 
 The 50% figure is deliberate (it was dialled down from 82%). Dark mode uses
@@ -188,14 +196,34 @@ and lands on italic Fraunces:
 
 ```css
 @keyframes font-cycle {
-  0%   { font-family: "IBM Plex Mono", monospace;   font-style: normal; }
-  20%  { font-family: "Archivo", sans-serif;        font-style: normal; }
-  40%  { font-family: "Satoshi", sans-serif;          font-style: normal; }
-  60%  { font-family: "Fraunces", serif;            font-style: normal; }
-  80%  { font-family: "Fraunces", serif;            font-style: italic; }
-  100% { font-family: "Fraunces", serif;            font-style: italic; }
+  0% {
+    font-family: "IBM Plex Mono", monospace;
+    font-style: normal;
+  }
+  20% {
+    font-family: "Archivo", sans-serif;
+    font-style: normal;
+  }
+  40% {
+    font-family: "Satoshi", sans-serif;
+    font-style: normal;
+  }
+  60% {
+    font-family: "Fraunces", serif;
+    font-style: normal;
+  }
+  80% {
+    font-family: "Fraunces", serif;
+    font-style: italic;
+  }
+  100% {
+    font-family: "Fraunces", serif;
+    font-style: italic;
+  }
 }
-.topnav a:hover { animation: font-cycle .6s steps(1) forwards; }
+.topnav a:hover {
+  animation: font-cycle 0.6s steps(1) forwards;
+}
 ```
 
 No colour change, no background, no border on hover. The 84px fixed width stops
@@ -212,13 +240,13 @@ covers this).
 - Copy currently reads:
 
   > TensorFlow Developer certified, with a background in machine learning and a
-  > real crush on AI. That led me onto an R&D team as an AI Engineer, cutting
-  > agent latency and roughly halving a product's running cost, then shipping
-  > full-stack apps on Google Cloud. Now at Apple Developer Academy Bali, picking
-  > up AI/ML adjacent frameworks through iOS.
+  > real crush on AI. That led me onto an R&D team as an AI Engineer, improving
+  > response times for AI assistants and roughly halving an itinerary's running
+  > cost, then shipping full-stack apps on Google Cloud. Now at Apple Developer
+  > Academy Bali, picking up AI/ML adjacent frameworks through iOS.
 
-  Keep the "crush on AI" hook; it was specifically requested. Describe the
-  latency/cost work generically, do not name the itinerary product.
+  Keep the "crush on AI" hook; it was specifically requested. Keep the
+  response-time and cost work clearly separated by product category.
 
 ### 6.3 Folder stack
 
@@ -255,15 +283,15 @@ Cards alternate sides via a `flip` class on odd indexes.
 The prototype had four hardcoded cases. Real cards come from Postgres via
 `getFeaturedProjects(4)` in `lib/db.ts` (already exists).
 
-| Card element | Source |
-| --- | --- |
-| Tab label | `Case {i + 1} - {total}`, derived from index |
-| Tags (centre of case row) | `types[]`, joined with ", " |
-| Year (right of case row) | **See open question below** |
-| Title | `name` |
-| Description | `tldr`, falling back to `description` |
-| Thumbnail | `cover_image_url` via `next/image` |
-| "View case" link | `/projects/{slug}` |
+| Card element              | Source                                       |
+| ------------------------- | -------------------------------------------- |
+| Tab label                 | `Case {i + 1} - {total}`, derived from index |
+| Tags (centre of case row) | `types[]`, joined with ", "                  |
+| Year (right of case row)  | **See open question below**                  |
+| Title                     | `name`                                       |
+| Description               | `tldr`, falling back to `description`        |
+| Thumbnail                 | `cover_image_url` via `next/image`           |
+| "View case" link          | `/projects/{slug}`                           |
 
 ### Open question: the year
 

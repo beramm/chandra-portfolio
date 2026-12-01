@@ -612,15 +612,17 @@
 
 /* A route that ends on `.paper-fade` above lays that wash inside #main, so it
  * stops at #main's bottom edge and the footer would drop back onto the texture.
- * This continues the white under the footer. [data-fade] is set by PaperShell
- * for the routes that end this way: `/` below the folder stack, and
- * `/projects/[slug]` below the sheet.
+ * This continues the white under the footer. Every public route renders this
+ * footer inside `.paper-page`, while admin routes omit it entirely, so the
+ * backing must not depend on PaperShell's client-only pathname state. That
+ * state is absent from the server HTML and can leave a restored/cached page on
+ * the paper texture until hydration replaces it.
  *
  * Full-bleed, because `.paper-page > *` caps the footer at --page-max while the
  * texture behind it covers the whole viewport. .contacts is position: relative
  * with z-index: 1, so it is a stacking context and z-index: -1 sits behind the
  * footer's own content without escaping to the page below. */
-.paper-page[data-fade] .contacts::before {
+.paper-page .contacts::before {
   content: "";
   position: absolute;
   left: 50%;

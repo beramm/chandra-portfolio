@@ -10,7 +10,9 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "migrate": "tsx scripts/migrate.ts",
-    "seed:project-detail-rollout": "tsx scripts/seed-project-detail-rollout.ts"
+    "posters:render": "node scripts/render-project-posters.mjs",
+    "seed:project-detail-rollout": "tsx scripts/seed-project-detail-rollout.ts",
+    "seed:ai-travel-itinerary": "npm run posters:render && tsx scripts/seed-ai-travel-itinerary.ts"
   },
   "dependencies": {
     "@vercel/blob": "^2.6.1",

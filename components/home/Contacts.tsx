@@ -1,6 +1,9 @@
 import { contact } from "@/content/home";
+import { getActiveCv } from "@/lib/db";
 
-export default function Contacts() {
+export default async function Contacts() {
+  const cv = await getActiveCv();
+
   return (
     <footer className="contacts" id="contact">
       <div className="foot-top-row">
@@ -41,6 +44,11 @@ export default function Contacts() {
             >
               GitHub
             </a>
+            {cv && (
+              <a className="btn" href={`${cv.url}?download=1`}>
+                Download CV
+              </a>
+            )}
           </div>
         </div>
       </div>

@@ -1,0 +1,354 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Skills Capability Ledger Prototype</title>
+    <style>
+      @font-face {
+        font-family: "Satoshi";
+        src: url("/fonts/Satoshi-Regular.woff2") format("woff2");
+        font-display: swap;
+        font-weight: 400;
+      }
+
+      :root {
+        --paper: #fafafa;
+        --ink: #09090b;
+        --muted: #64748b;
+        --rule: rgba(9, 9, 11, 0.28);
+        --rule-strong: rgba(9, 9, 11, 0.42);
+        --mono: "IBM Plex Mono", "SFMono-Regular", Consolas, monospace;
+        --sans: Arial, Helvetica, sans-serif;
+        --serif: Georgia, "Times New Roman", serif;
+        --reading: "Satoshi", Arial, sans-serif;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html {
+        color-scheme: light;
+        background: var(--paper);
+      }
+
+      body {
+        min-width: 320px;
+        margin: 0;
+        color: var(--ink);
+        font-family: var(--sans);
+        background: var(--paper);
+      }
+
+      .prototype-shell {
+        width: min(100%, 1600px);
+        min-height: 100dvh;
+        margin: 0 auto;
+        overflow: hidden;
+        background-color: var(--paper);
+        background-image:
+          linear-gradient(rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0.5)),
+          url("/textures/grid-paper.webp");
+        background-size: cover, cover;
+        background-position: center top, center top;
+        background-repeat: no-repeat, no-repeat;
+      }
+
+      .skills-section {
+        padding: 64px 40px 72px;
+      }
+
+      .section-heading {
+        margin-bottom: 40px;
+      }
+
+      h1,
+      h2,
+      p {
+        margin: 0;
+      }
+
+      h1 {
+        font-family: var(--serif);
+        font-size: clamp(28px, 3.4vw, 42px);
+        font-weight: 400;
+        letter-spacing: -0.025em;
+        line-height: 1.05;
+      }
+
+      .skills-ledger {
+        border-block: 1px solid var(--rule-strong);
+      }
+
+      .skill-group {
+        display: grid;
+        grid-template-columns: minmax(230px, 0.54fr) minmax(0, 1.46fr);
+      }
+
+      .skill-group + .skill-group {
+        border-top: 1px solid var(--rule-strong);
+      }
+
+      .group-head {
+        display: grid;
+        grid-template-columns: 34px minmax(0, 1fr);
+        gap: 14px;
+        align-content: start;
+        padding: 30px 30px 30px 20px;
+      }
+
+      .group-index,
+      .group-count,
+      .skill-index,
+      .skill-name {
+        font-family: var(--mono);
+        font-variant-numeric: tabular-nums;
+      }
+
+      .group-index {
+        padding-top: 2px;
+        color: var(--muted);
+        font-size: 10px;
+        letter-spacing: 0.06em;
+      }
+
+      .group-title {
+        font-family: var(--mono);
+        font-size: 12px;
+        font-weight: 500;
+        letter-spacing: 0.1em;
+        line-height: 1.45;
+        text-transform: uppercase;
+      }
+
+      .group-count {
+        display: block;
+        margin-top: 11px;
+        color: var(--muted);
+        font-size: 10px;
+        letter-spacing: 0.06em;
+        line-height: 1.4;
+        text-transform: uppercase;
+      }
+
+      .skill-list {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 0;
+        list-style: none;
+        margin: 0;
+        padding: 22px 0;
+        border-left: 1px solid var(--rule-strong);
+      }
+
+      .skill-item {
+        display: grid;
+        grid-template-columns: 28px minmax(0, 1fr);
+        gap: 10px;
+        align-items: baseline;
+        min-height: 52px;
+        padding: 12px 22px;
+      }
+
+      .skill-index {
+        color: var(--muted);
+        font-size: 9px;
+        letter-spacing: 0.05em;
+      }
+
+      .skill-name {
+        font-size: 12.5px;
+        letter-spacing: 0.02em;
+        line-height: 1.5;
+      }
+
+      .group-note {
+        max-width: 30ch;
+        margin-top: 16px;
+        color: var(--muted);
+        font-family: var(--reading);
+        font-size: 13px;
+        line-height: 1.55;
+        text-wrap: pretty;
+      }
+
+      @media (max-width: 1060px) {
+        .skill-list {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+
+      @media (max-width: 760px) {
+        .skills-section {
+          padding: 48px 20px 52px;
+        }
+
+        .skill-group {
+          grid-template-columns: 1fr;
+        }
+
+        .group-head {
+          padding: 26px 10px 12px;
+        }
+
+        .group-note {
+          max-width: 42ch;
+        }
+
+        .skill-list {
+          padding: 8px 0 22px;
+          border-left: 0;
+        }
+
+        .skill-item {
+          padding-inline: 10px;
+        }
+      }
+
+    </style>
+  </head>
+  <body>
+    <main class="prototype-shell">
+      <section class="skills-section" aria-labelledby="skills-heading">
+        <header class="section-heading">
+          <h1 id="skills-heading">Skills</h1>
+        </header>
+
+        <div class="skills-ledger">
+          <article class="skill-group" aria-labelledby="llm-title">
+            <header class="group-head">
+              <span class="group-index" aria-hidden="true">01</span>
+              <div>
+                <h2 class="group-title" id="llm-title">LLM Systems</h2>
+                <span class="group-count">08 capabilities</span>
+                <p class="group-note">
+                  Model access, retrieval, tool use, and production response
+                  behavior.
+                </p>
+              </div>
+            </header>
+            <ol class="skill-list">
+              <li class="skill-item">
+                <span class="skill-index" aria-hidden="true">01</span>
+                <span class="skill-name">Gemini API</span>
+              </li>
+              <li class="skill-item">
+                <span class="skill-index" aria-hidden="true">02</span>
+                <span class="skill-name">OpenAI API</span>
+              </li>
+              <li class="skill-item">
+                <span class="skill-index" aria-hidden="true">03</span>
+                <span class="skill-name">Prompt engineering</span>
+              </li>
+              <li class="skill-item">
+                <span class="skill-index" aria-hidden="true">04</span>
+                <span class="skill-name">Function calling</span>
+              </li>
+              <li class="skill-item">
+                <span class="skill-index" aria-hidden="true">05</span>
+                <span class="skill-name">Grounding</span>
+              </li>
+              <li class="skill-item">
+                <span class="skill-index" aria-hidden="true">06</span>
+                <span class="skill-name">Streaming</span>
+              </li>
+              <li class="skill-item">
+                <span class="skill-index" aria-hidden="true">07</span>
+                <span class="skill-name">Latency optimization</span>
+              </li>
+              <li class="skill-item">
+                <span class="skill-index" aria-hidden="true">08</span>
+                <span class="skill-name">Milvus vector search</span>
+              </li>
+            </ol>
+          </article>
+
+          <article class="skill-group" aria-labelledby="ml-title">
+            <header class="group-head">
+              <span class="group-index" aria-hidden="true">02</span>
+              <div>
+                <h2 class="group-title" id="ml-title">
+                  ML / Deep Learning
+                </h2>
+                <span class="group-count">04 capabilities</span>
+                <p class="group-note">
+                  Applied model development across language, vision, and
+                  sequence problems.
+                </p>
+              </div>
+            </header>
+            <ol class="skill-list">
+              <li class="skill-item">
+                <span class="skill-index" aria-hidden="true">01</span>
+                <span class="skill-name">TensorFlow (certified)</span>
+              </li>
+              <li class="skill-item">
+                <span class="skill-index" aria-hidden="true">02</span>
+                <span class="skill-name">Computer vision</span>
+              </li>
+              <li class="skill-item">
+                <span class="skill-index" aria-hidden="true">03</span>
+                <span class="skill-name">NLP</span>
+              </li>
+              <li class="skill-item">
+                <span class="skill-index" aria-hidden="true">04</span>
+                <span class="skill-name">CNNs &amp; sequence models</span>
+              </li>
+            </ol>
+          </article>
+
+          <article class="skill-group" aria-labelledby="engineering-title">
+            <header class="group-head">
+              <span class="group-index" aria-hidden="true">03</span>
+              <div>
+                <h2 class="group-title" id="engineering-title">
+                  Engineering
+                </h2>
+                <span class="group-count">08 capabilities</span>
+                <p class="group-note">
+                  Backend, web, mobile, data, and cloud foundations for shipping
+                  the system.
+                </p>
+              </div>
+            </header>
+            <ol class="skill-list">
+              <li class="skill-item">
+                <span class="skill-index" aria-hidden="true">01</span>
+                <span class="skill-name">Python</span>
+              </li>
+              <li class="skill-item">
+                <span class="skill-index" aria-hidden="true">02</span>
+                <span class="skill-name">FastAPI</span>
+              </li>
+              <li class="skill-item">
+                <span class="skill-index" aria-hidden="true">03</span>
+                <span class="skill-name">Golang</span>
+              </li>
+              <li class="skill-item">
+                <span class="skill-index" aria-hidden="true">04</span>
+                <span class="skill-name">Next.js / React</span>
+              </li>
+              <li class="skill-item">
+                <span class="skill-index" aria-hidden="true">05</span>
+                <span class="skill-name">TypeScript</span>
+              </li>
+              <li class="skill-item">
+                <span class="skill-index" aria-hidden="true">06</span>
+                <span class="skill-name">Swift / SwiftUI</span>
+              </li>
+              <li class="skill-item">
+                <span class="skill-index" aria-hidden="true">07</span>
+                <span class="skill-name">PostgreSQL</span>
+              </li>
+              <li class="skill-item">
+                <span class="skill-index" aria-hidden="true">08</span>
+                <span class="skill-name">GCP</span>
+              </li>
+            </ol>
+          </article>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>

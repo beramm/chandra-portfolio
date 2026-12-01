@@ -1,0 +1,694 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Project posters — Sendy-inspired direction</title>
+    <style>
+      @font-face {
+        font-family: "Satoshi";
+        src: url("../public/fonts/Satoshi-Regular.woff2") format("woff2");
+        font-weight: 400;
+      }
+
+      @font-face {
+        font-family: "Satoshi";
+        src: url("../public/fonts/Satoshi-Medium.woff2") format("woff2");
+        font-weight: 700 900;
+      }
+
+      :root {
+        color-scheme: dark;
+        font-family: "Satoshi", Arial, sans-serif;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        width: 2400px;
+        height: 1800px;
+        margin: 0;
+        overflow: hidden;
+        background: #050505;
+      }
+
+      .poster {
+        --accent: #b7ff00;
+        --accent-ink: #050505;
+        position: relative;
+        display: none;
+        width: 2400px;
+        height: 1800px;
+        overflow: hidden;
+        color: #f7f5ef;
+        background:
+          radial-gradient(circle at center, #2b2b2b 0 4px, transparent 5px) 0
+            0 / 72px 72px,
+          #050505;
+      }
+
+      .poster::before {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(
+          125deg,
+          transparent 28%,
+          rgba(255, 255, 255, 0.025),
+          transparent 70%
+        );
+        content: "";
+        pointer-events: none;
+      }
+
+      .poster.is-active {
+        display: block;
+      }
+
+      .topbar {
+        position: absolute;
+        z-index: 5;
+        top: 92px;
+        right: 106px;
+        left: 106px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      .project-lockup {
+        display: flex;
+        align-items: center;
+        gap: 28px;
+      }
+
+      .mark {
+        display: grid;
+        width: 116px;
+        height: 116px;
+        place-items: center;
+        border: 2px solid #444;
+        border-radius: 26px;
+        color: var(--accent);
+        background: linear-gradient(145deg, #222, #090909 62%);
+        box-shadow:
+          inset 0 1px 1px #5c5c5c,
+          0 10px 24px rgba(0, 0, 0, 0.4);
+        font:
+          900 42px/1 ui-monospace,
+          SFMono-Regular,
+          Menlo,
+          monospace;
+        letter-spacing: -0.06em;
+      }
+
+      .project-name {
+        margin: 0;
+        font-size: 58px;
+        font-weight: 700;
+        letter-spacing: -0.045em;
+        text-transform: uppercase;
+      }
+
+      .project-kind,
+      .index,
+      .eyebrow,
+      .lede,
+      .step,
+      .foot-label,
+      .foot-value,
+      .sticker {
+        font-family:
+          ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      }
+
+      .project-kind {
+        margin: 6px 0 0;
+        color: #8d8d8d;
+        font-size: 22px;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+
+      .index {
+        color: #777;
+        font-size: 24px;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+      }
+
+      .copy {
+        position: absolute;
+        z-index: 4;
+        top: 330px;
+        left: 112px;
+        width: 1020px;
+      }
+
+      .eyebrow {
+        margin: 0 0 30px;
+        color: var(--accent);
+        font-size: 24px;
+        font-weight: 800;
+        letter-spacing: 0.07em;
+        text-transform: uppercase;
+      }
+
+      .headline {
+        margin: 0;
+        font-size: 142px;
+        font-weight: 900;
+        line-height: 0.86;
+        letter-spacing: -0.07em;
+        text-transform: uppercase;
+      }
+
+      .headline .accent {
+        color: var(--accent);
+      }
+
+      .lede {
+        max-width: 820px;
+        margin: 52px 0 0;
+        color: #aaa;
+        font-size: 29px;
+        font-weight: 700;
+        line-height: 1.48;
+      }
+
+      .lede strong {
+        color: #f5f3ec;
+      }
+
+      .hero-card {
+        position: absolute;
+        z-index: 2;
+        top: 290px;
+        right: 82px;
+        width: 1050px;
+        height: 810px;
+        transform: rotate(2.2deg);
+        border: 20px solid #f5f3ec;
+        border-radius: 44px;
+        background-color: #171717;
+        background-image: var(--source);
+        background-repeat: no-repeat;
+        background-position: var(--hero-pos, center);
+        background-size: var(--hero-size, cover);
+        box-shadow:
+          26px 30px 0 var(--accent),
+          0 44px 80px rgba(0, 0, 0, 0.5);
+      }
+
+      .hero-card::after {
+        position: absolute;
+        inset: 0;
+        border-radius: 22px;
+        background: linear-gradient(
+          145deg,
+          rgba(255, 255, 255, 0.08),
+          transparent 35%
+        );
+        content: "";
+      }
+
+      .mini-card {
+        position: absolute;
+        z-index: 4;
+        right: 700px;
+        bottom: 140px;
+        width: 570px;
+        height: 390px;
+        transform: rotate(-4deg);
+        border: 15px solid #f5f3ec;
+        border-radius: 32px;
+        background-color: #1b1b1b;
+        background-image: var(--source);
+        background-repeat: no-repeat;
+        background-position: var(--mini-pos, center);
+        background-size: var(--mini-size, cover);
+        box-shadow: 19px 22px 0 #242424;
+      }
+
+      .mini-card::before {
+        position: absolute;
+        top: -28px;
+        left: 50%;
+        width: 132px;
+        height: 40px;
+        transform: translateX(-50%) rotate(2deg);
+        background: rgba(231, 224, 198, 0.88);
+        box-shadow: 0 1px rgba(0, 0, 0, 0.3);
+        content: "";
+      }
+
+      .steps {
+        position: absolute;
+        z-index: 5;
+        bottom: 150px;
+        left: 112px;
+        display: grid;
+        width: 930px;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 18px;
+      }
+
+      .step {
+        min-height: 162px;
+        padding: 26px 24px;
+        border-top: 3px solid #4a4a4a;
+        color: #878787;
+        font-size: 19px;
+        font-weight: 700;
+        line-height: 1.35;
+        text-transform: uppercase;
+      }
+
+      .step span {
+        display: block;
+        margin-bottom: 17px;
+        color: var(--accent);
+        font-size: 18px;
+      }
+
+      .step strong {
+        display: block;
+        color: #f5f3ec;
+        font-family: "Satoshi", Arial, sans-serif;
+        font-size: 29px;
+        font-weight: 700;
+        letter-spacing: -0.025em;
+        text-transform: none;
+      }
+
+      .sticker {
+        position: absolute;
+        z-index: 6;
+        right: 100px;
+        bottom: 142px;
+        display: grid;
+        min-width: 350px;
+        min-height: 148px;
+        place-items: center;
+        transform: rotate(5deg);
+        padding: 24px 42px;
+        border: 14px solid #f5f3ec;
+        color: var(--accent-ink);
+        background: var(--accent);
+        box-shadow: 16px 18px 0 #252525;
+        font-size: 28px;
+        font-weight: 900;
+        letter-spacing: 0.04em;
+        text-align: center;
+        text-transform: uppercase;
+      }
+
+      .corner-glyph {
+        position: absolute;
+        z-index: 1;
+        right: -62px;
+        top: -140px;
+        color: var(--accent);
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 390px;
+        font-weight: 900;
+        line-height: 1;
+        opacity: 0.95;
+        text-shadow: 12px 13px 0 #f5f3ec;
+      }
+
+      .project-rail {
+        position: absolute;
+        z-index: 3;
+        right: 106px;
+        bottom: 55px;
+        left: 106px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding-top: 20px;
+        border-top: 2px solid #343434;
+      }
+
+      .foot-label {
+        margin-right: 18px;
+        color: var(--accent);
+        font-size: 17px;
+        font-weight: 800;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+
+      .foot-value {
+        color: #888;
+        font-size: 17px;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+      }
+
+      .quiet {
+        color: #4f4f4f;
+      }
+
+      .poster[data-slug="rice-leaf-disease-classification"] .headline {
+        font-size: 128px;
+      }
+
+      .poster[data-slug="australian-company-profile-website"] .headline {
+        font-size: 130px;
+      }
+
+      .poster[data-slug="ai-transaction-tracker"] .hero-card,
+      .poster[data-slug="rice-leaf-disease-classification"] .hero-card,
+      .poster[data-slug="ai-travel-itinerary"] .hero-card {
+        filter: saturate(0.86) contrast(1.04);
+      }
+
+      .poster.layout-travel {
+        --ink: #102735;
+        color: var(--ink);
+        background-color: #f8f3e7;
+        background-image: var(--source);
+        background-position: center;
+        background-size: cover;
+      }
+
+      .poster.layout-travel::before {
+        z-index: 1;
+        background: linear-gradient(
+          90deg,
+          rgba(250, 247, 239, 0.99) 0%,
+          rgba(250, 247, 239, 0.96) 34%,
+          rgba(250, 247, 239, 0.74) 45%,
+          rgba(250, 247, 239, 0.08) 63%,
+          transparent 74%
+        );
+      }
+
+      .poster.layout-travel .mark {
+        border-color: rgba(16, 39, 53, 0.3);
+        color: #73edff;
+        background: #102735;
+        box-shadow: 10px 10px 0 rgba(255, 105, 70, 0.9);
+      }
+
+      .poster.layout-travel .project-name,
+      .poster.layout-travel .headline,
+      .poster.layout-travel .step strong {
+        color: var(--ink);
+      }
+
+      .poster.layout-travel .project-kind,
+      .poster.layout-travel .index,
+      .poster.layout-travel .lede,
+      .poster.layout-travel .step,
+      .poster.layout-travel .foot-value {
+        color: #49616d;
+      }
+
+      .poster.layout-travel .copy {
+        top: 346px;
+        width: 820px;
+      }
+
+      .poster.layout-travel .eyebrow {
+        color: #087f90;
+      }
+
+      .poster.layout-travel .headline {
+        font-size: 116px;
+        line-height: 0.9;
+        letter-spacing: -0.065em;
+      }
+
+      .poster.layout-travel .headline .accent {
+        color: #ff6946;
+      }
+
+      .poster.layout-travel .lede {
+        max-width: 720px;
+        font-family: "Satoshi", Arial, sans-serif;
+        font-size: 31px;
+        font-weight: 700;
+        line-height: 1.42;
+      }
+
+      .poster.layout-travel .lede strong {
+        color: var(--ink);
+      }
+
+      .poster.layout-travel .hero-card,
+      .poster.layout-travel .mini-card,
+      .poster.layout-travel .corner-glyph,
+      .poster.layout-travel .sticker {
+        display: none;
+      }
+
+      .poster.layout-travel .steps {
+        width: 820px;
+      }
+
+      .poster.layout-travel .step {
+        border-color: rgba(16, 39, 53, 0.28);
+      }
+
+      .poster.layout-travel .step span,
+      .poster.layout-travel .foot-label {
+        color: #087f90;
+      }
+
+      .poster.layout-travel .project-rail {
+        border-color: rgba(16, 39, 53, 0.22);
+      }
+    </style>
+  </head>
+  <body>
+    <main id="poster-root"></main>
+    <script>
+      const posters = [
+        {
+          slug: "ai-travel-itinerary",
+          layout: "travel",
+          index: "08",
+          name: "AI Travel Itinerary",
+          kind: "AI itinerary engine",
+          mark: "AI",
+          accent: "#ff6946",
+          eyebrow: "// grounded travel, shaped around you",
+          headline: ["From prompt,", "to plan."],
+          lede: "A production travel engine that turns real trip constraints into <strong>grounded, editable itineraries</strong>—then keeps every stop connected.",
+          steps: [
+            ["~50%", "Lower cost", "Per itinerary"],
+            ["Retry-safe", "Jobs", "Idempotent lifecycle"],
+            ["125", "Tests", "Core workflows"],
+          ],
+          sticker: "GROUND.<br>CACHE.<br>SHIP.",
+          stack: "PYTHON · GEMINI · FASTAPI · MILVUS",
+          source:
+            "url('../public/projects/ai-travel-itinerary/travel-editorial-base.webp')",
+          heroPos: "center",
+          heroSize: "cover",
+          miniPos: "center",
+          miniSize: "cover",
+          glyph: "→",
+        },
+        {
+          slug: "katamata",
+          index: "02",
+          name: "KataMata",
+          kind: "On-device language learning",
+          mark: "KA",
+          accent: "#ffd91a",
+          eyebrow: "// scan the world around you",
+          headline: ["Words,", "found."],
+          lede: "Point the camera at an everyday word. <strong>KataMata translates it, explains it, and saves it</strong> to your own visual dictionary.",
+          steps: [
+            ["01", "Scan", "Spot a word"],
+            ["02", "Translate", "Get real context"],
+            ["03", "Collect", "Keep it for later"],
+          ],
+          sticker: "LOOK.<br>LEARN.<br>KEEP.",
+          stack: "SWIFTUI · VISION · TRANSLATION",
+          source: "url('../public/projects/posters/katamata-poster-v2.jpg')",
+          heroPos: "42% 58%",
+          heroSize: "154% auto",
+          miniPos: "82% 69%",
+          miniSize: "235% auto",
+          glyph: "Aa",
+        },
+        {
+          slug: "ai-home-companion",
+          index: "03",
+          name: "AI Home Companion",
+          kind: "Real-time AI assistant",
+          mark: "HI",
+          accent: "#ff6f1f",
+          eyebrow: "// everyday help, one conversation away",
+          headline: ["Just", "ask."],
+          lede: "A chat and voice assistant that can <strong>help with shopping, recipes, and reminders</strong> without making home life feel like a dashboard.",
+          steps: [
+            ["01", "Talk", "Use chat or voice"],
+            ["02", "Plan", "Sort the small stuff"],
+            ["03", "Do", "Keep moving"],
+          ],
+          sticker: "LESS TAPPING.<br>MORE DOING.",
+          stack: "GEMINI · FASTAPI · WEBSOCKETS",
+          source:
+            "url('../public/projects/posters/ai-home-companion-poster.jpg')",
+          heroPos: "75% 48%",
+          heroSize: "150% auto",
+          miniPos: "24% 72%",
+          miniSize: "175% auto",
+          glyph: "+",
+        },
+        {
+          slug: "australian-company-profile-website",
+          index: "04",
+          name: "Cutting Edge Correction",
+          kind: "Company profile website",
+          mark: "CE",
+          accent: "#12c6eb",
+          eyebrow: "// detail in the workshop and online",
+          headline: ["Shine,", "online."],
+          lede: "A polished company site designed and built end to end for an Australian vehicle-detailing studio—<strong>services, stories, and content admin included.</strong>",
+          steps: [
+            ["01", "Position", "Premium, not precious"],
+            ["02", "Build", "Fast and responsive"],
+            ["03", "Manage", "Simple content admin"],
+          ],
+          sticker: "BUILT TO<br>LOOK SHARP.",
+          stack: "NEXT.JS · TYPESCRIPT · POSTGRESQL",
+          source:
+            "url('../public/projects/posters/cutting-edge-correction-poster-v2.jpg')",
+          heroPos: "76% 27%",
+          heroSize: "158% auto",
+          miniPos: "24% 77%",
+          miniSize: "165% auto",
+          glyph: "↗",
+        },
+        {
+          slug: "ai-yoga-instructor",
+          index: "05",
+          name: "Yogain",
+          kind: "Camera-based pose coach",
+          mark: "YO",
+          accent: "#7c84ff",
+          eyebrow: "// form feedback from one camera",
+          headline: ["Move.", "Check."],
+          lede: "A Bangkit Academy capstone that recognizes five yoga poses through a phone camera, <strong>bringing pose feedback into an approachable mobile flow.</strong>",
+          steps: [
+            ["01", "Frame", "Step into view"],
+            ["02", "Recognize", "Match five poses"],
+            ["03", "Refine", "Adjust your form"],
+          ],
+          sticker: "FIVE POSES.<br>ONE CAMERA.",
+          stack: "TENSORFLOW · TFLITE · ANDROID",
+          source: "url('../public/projects/posters/yogain-poster.jpg')",
+          heroPos: "76% 48%",
+          heroSize: "158% auto",
+          miniPos: "27% 57%",
+          miniSize: "190% auto",
+          glyph: "○",
+        },
+        {
+          slug: "rice-leaf-disease-classification",
+          index: "06",
+          name: "Rice Leaf Disease",
+          kind: "Computer vision research",
+          mark: "RL",
+          accent: "#9ccf3d",
+          eyebrow: "// small dataset, honest comparison",
+          headline: ["Spots tell", "a story."],
+          lede: "A thesis comparing VGG16 and EfficientNet-B7 across three rice leaf diseases—<strong>120 labelled images, one careful benchmark.</strong>",
+          steps: [
+            ["120", "Images", "Labelled by class"],
+            ["03", "Diseases", "Compared consistently"],
+            ["83%", "Best test", "EfficientNet-B7"],
+          ],
+          sticker: "LOOK CLOSER.<br>LEARN BETTER.",
+          stack: "PYTHON · TENSORFLOW · EFFICIENTNET",
+          source:
+            "url('../public/projects/posters/rice-leaf-disease-poster.jpg')",
+          heroPos: "53% 56%",
+          heroSize: "150% auto",
+          miniPos: "76% 76%",
+          miniSize: "185% auto",
+          glyph: "※",
+        },
+        {
+          slug: "ai-transaction-tracker",
+          index: "07",
+          name: "AI Transaction Tracker",
+          kind: "Backend prototype",
+          mark: "{}",
+          accent: "#ff6f1f",
+          eyebrow: "// messy bank text, useful structure",
+          headline: ["Paste.", "Sort."],
+          lede: "A backend prototype that turns text-based bank records into <strong>structured spending categories</strong> with Gemini function calling.",
+          steps: [
+            ["01", "Paste", "Raw transaction text"],
+            ["02", "Parse", "Find useful fields"],
+            ["03", "Sort", "Return categories"],
+          ],
+          sticker: "FROM TEXT<br>TO SIGNAL.",
+          stack: "PYTHON · FASTAPI · GEMINI",
+          source:
+            "url('../public/projects/posters/ai-transaction-tracker-poster.jpg')",
+          heroPos: "57% 42%",
+          heroSize: "155% auto",
+          miniPos: "17% 47%",
+          miniSize: "182% auto",
+          glyph: "{",
+        },
+      ];
+
+      const root = document.querySelector("#poster-root");
+      const requested =
+        new URLSearchParams(location.search).get("poster") || posters[0].slug;
+
+      for (const poster of posters) {
+        const article = document.createElement("article");
+        article.className = `poster${poster.layout ? ` layout-${poster.layout}` : ""}${poster.slug === requested ? " is-active" : ""}`;
+        article.dataset.slug = poster.slug;
+        article.style.setProperty("--accent", poster.accent);
+        article.style.setProperty("--source", poster.source);
+        article.style.setProperty("--hero-pos", poster.heroPos);
+        article.style.setProperty("--hero-size", poster.heroSize);
+        article.style.setProperty("--mini-pos", poster.miniPos);
+        article.style.setProperty("--mini-size", poster.miniSize);
+        article.innerHTML = `
+          <div class="corner-glyph" aria-hidden="true">${poster.glyph}</div>
+          <header class="topbar">
+            <div class="project-lockup">
+              <div class="mark" aria-hidden="true">${poster.mark}</div>
+              <div>
+                <h1 class="project-name">${poster.name}</h1>
+                <p class="project-kind">${poster.kind}</p>
+              </div>
+            </div>
+            <div class="index">PROJECT ${poster.index} / 08</div>
+          </header>
+          <section class="copy">
+            <p class="eyebrow">${poster.eyebrow}</p>
+            <h2 class="headline">${poster.headline[0]}<br><span class="accent">${poster.headline[1]}</span></h2>
+            <p class="lede">${poster.lede}</p>
+          </section>
+          <div class="hero-card" role="img" aria-label="${poster.name} project preview"></div>
+          <div class="mini-card" aria-hidden="true"></div>
+          <div class="steps">
+            ${poster.steps.map(([n, title, body]) => `<div class="step"><span>// ${n}</span><strong>${title}</strong>${body}</div>`).join("")}
+          </div>
+          <div class="sticker">${poster.sticker}</div>
+          <footer class="project-rail">
+            <div><span class="foot-label">Built with</span><span class="foot-value">${poster.stack}</span></div>
+            <div class="foot-value quiet">CHANDRA RAISKY / SELECTED WORK</div>
+          </footer>
+        `;
+        root.append(article);
+      }
+    </script>
+  </body>
+</html>

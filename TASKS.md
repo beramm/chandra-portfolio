@@ -141,3 +141,11 @@ Open on this phase:
 - [ ] Confirm the label rail, or swap the sections to `.sec-head`
 - [ ] `components/ImageCarousel.tsx` is now unused; keep or delete
 - [ ] Not ours: Next 16's `dangerouslyAllowLocalIP` SSRF guard rejects every remote image on a NAT64 network (the Blob host resolves to `64:ff9b::/96`, which `isPrivateIp` flags). Local-only, fine on Vercel
+
+## Phase 12 — AI Travel Itinerary case study
+
+- [x] Review the implementation and prior itinerary/portfolio conversations for public-safe facts
+- [x] Write the project overview, four problem-solving milestones, outcomes, limitations, and reflection
+- [x] Add a matching 4:3 project poster and public-safe architecture diagrams
+- [x] Add an idempotent Blob + Postgres publishing script
+- [x] Run the publishing script and verify the live project page

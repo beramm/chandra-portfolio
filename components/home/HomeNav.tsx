@@ -59,7 +59,7 @@ export default function HomeNav() {
             );
           })}
         </nav>
-        <Link className="cta" href="/#contact">
+        <Link className="cta" href="#contact">
           Contact me
         </Link>
       </div>

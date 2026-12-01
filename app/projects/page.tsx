@@ -36,7 +36,9 @@ export default async function ProjectsPage() {
         <ProjectsBrowser projects={projects} types={types} techs={techs} />
       </Suspense>
 
-      <hr className="rule" />
+      <div className="paper-fade">
+        <hr className="rule" />
+      </div>
     </>
   );
 }

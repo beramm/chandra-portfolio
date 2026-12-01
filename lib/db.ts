@@ -1,5 +1,6 @@
 import { sql } from "@vercel/postgres";
 import type { ProjectBlock } from "@/lib/project-blocks";
+import { withLocalProjectPoster } from "@/lib/project-posters";
 
 /** One step in a project's problem-solving timeline. */
 export type Milestone = {
@@ -77,7 +78,7 @@ export async function getProjects(): Promise<Project[]> {
   const { rows } = await sql<Project>`
     SELECT * FROM projects WHERE is_public ORDER BY created_at DESC
   `;
-  return rows;
+  return rows.map(withLocalProjectPoster);
 }
 
 /** Admin inventory, including records archived from the public portfolio. */
@@ -85,7 +86,7 @@ export async function getAllProjects(): Promise<Project[]> {
   const { rows } = await sql<Project>`
     SELECT * FROM projects ORDER BY created_at DESC
   `;
-  return rows;
+  return rows.map(withLocalProjectPoster);
 }
 
 export async function getFeaturedProjects(limit = 3): Promise<Project[]> {
@@ -95,14 +96,15 @@ export async function getFeaturedProjects(limit = 3): Promise<Project[]> {
     ORDER BY featured_rank IS NULL, featured_rank, created_at DESC
     LIMIT ${limit}
   `;
-  return rows;
+  return rows.map(withLocalProjectPoster);
 }
 
 export async function getProjectBySlug(slug: string): Promise<Project | null> {
   const { rows } = await sql<Project>`
     SELECT * FROM projects WHERE slug = ${slug} AND is_public LIMIT 1
   `;
-  return rows[0] ?? null;
+  const project = rows[0];
+  return project ? withLocalProjectPoster(project) : null;
 }
 
 /** Just enough of a project to name it in the pager and the next-project card. */
@@ -136,7 +138,8 @@ export async function getProjectById(id: string): Promise<Project | null> {
   const { rows } = await sql<Project>`
     SELECT * FROM projects WHERE id = ${id} LIMIT 1
   `;
-  return rows[0] ?? null;
+  const project = rows[0];
+  return project ? withLocalProjectPoster(project) : null;
 }
 
 export async function getProjectTypes(): Promise<string[]> {

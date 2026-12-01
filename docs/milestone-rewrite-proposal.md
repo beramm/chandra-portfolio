@@ -133,8 +133,8 @@ The model formatted its own JSON for the frontend, which pushed responses past
 20 seconds.
 
 **Outcome**
-JSON moved to the backend and responses stream. 20 seconds down to about 4, with
-the first word inside 1.
+JSON moved to the backend and responses stream. Full response time fell by
+almost 90%, with the first word inside 1 second.
 
 ### 2. Multimodal image input and history
 

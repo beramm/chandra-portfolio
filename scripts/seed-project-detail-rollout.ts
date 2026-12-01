@@ -32,7 +32,7 @@ type ProjectUpdate = {
 };
 
 const architectureUrl =
-  "https://o0em5tnxi1fc8yst.public.blob.vercel-storage.com/projects/WhatsApp%20Image%202026-07-18%20at%2018.28.23-L4NgDrfUhUZEuwvb01rYelaVwLilXw.jpeg";
+  "https://o0em5tnxi1fc8yst.public.blob.vercel-storage.com/projects/ai-home-companion-architecture-black-5opurZGXAFbOGV4qaxFHRYESsXRovG.png";
 
 function blocks(reflection: string): ProjectBlock[] {
   return [
@@ -261,7 +261,7 @@ const projects: ProjectUpdate[] = [
         approach:
           "I moved JSON assembly into backend code, stored tool results directly, and streamed the model's natural-language response as it arrived.",
         result:
-          "The full response fell to about four seconds, and the first response text reached the chat in under one second.",
+          "The full response time fell by almost 90%, and the first response text reached the chat in under one second.",
       },
       {
         title: "Keeping images out of history",
@@ -294,6 +294,11 @@ const projects: ProjectUpdate[] = [
     role: "Sole Backend and AI Developer · 3 months",
     outcomes: [
       {
+        figure: "Almost 90%",
+        caption:
+          "Lower full-response time after moving formatting into backend code",
+      },
+      {
         figure: "Under 1 second",
         caption: "Time to first response text after streaming was introduced",
       },
@@ -303,7 +308,7 @@ const projects: ProjectUpdate[] = [
     ],
     architectureUrl,
     architectureAlt:
-      "AI Home Companion flow from a client request through Gemini function calls to backend tools and a structured response",
+      "Black flow diagram between an application and Gemini, showing function definitions, calls, responses, and final answers",
     reflection:
       "This project made the cost of agent flow design tangible. Asking the model to turn tool results into JSON added another slow model step, even though ordinary backend code could do that work deterministically. Moving formatting into the backend shortened the response path and left the model to handle the part that actually needed language generation.",
     githubUrl: "https://github.com/beramm/AI-Home-Companion.git",

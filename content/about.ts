@@ -19,8 +19,8 @@ export const experience = [
     title: "AI Engineer",
     org: "PT. Sinergi Merah Putih, Yogyakarta",
     points: [
-      "Built a real-time AI home companion on Gemini with streaming and live API integration.",
-      "Cut an AI travel assistant's response latency by >50% by restructuring prompt pipelines.",
+      "Built a real-time AI home companion on Gemini with streaming and live API integration, cutting response time by almost 90%.",
+      "Improved an AI travel assistant's response speed by more than 50%.",
       "Solely owned an AI itinerary-generation feature, shipped in under a month; cut per-itinerary cost ~50% with Milvus vector search.",
       "Deployed AI services with FastAPI, Python, and Golang on Google Cloud Platform.",
     ],

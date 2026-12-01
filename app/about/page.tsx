@@ -163,7 +163,9 @@ export default function AboutPage() {
         </Reveal>
       </section>
 
-      <hr className="rule" />
+      <div className="paper-fade">
+        <hr className="rule" />
+      </div>
     </>
   );
 }

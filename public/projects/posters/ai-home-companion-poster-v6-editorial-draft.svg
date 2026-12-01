@@ -1,0 +1,118 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1536" height="1152" viewBox="0 0 1536 1152">
+  <defs>
+    <style>
+      .display { font-family: "Satoshi", "Avenir Next", sans-serif; font-weight: 500; }
+      .body { font-family: "Satoshi", "Avenir Next", sans-serif; font-weight: 400; }
+      .mono { font-family: "IBM Plex Mono", "Andale Mono", monospace; font-weight: 500; }
+      .regular { font-family: "IBM Plex Mono", "Andale Mono", monospace; font-weight: 400; }
+    </style>
+    <marker id="arrow-black" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#111111"/>
+    </marker>
+    <marker id="arrow-orange" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#ff4f16"/>
+    </marker>
+  </defs>
+
+  <rect width="1536" height="1152" fill="#ffffff"/>
+  <rect x="54" y="54" width="1428" height="1044" fill="none" stroke="#111111" stroke-width="2"/>
+
+  <text x="86" y="128" class="display" font-size="42" letter-spacing="-1.4" fill="#111111">AI HOME COMPANION</text>
+  <text x="1450" y="121" class="mono" font-size="17" text-anchor="end" letter-spacing="0.8" fill="#111111">BACKEND + AI / 2025</text>
+  <line x1="54" y1="174" x2="1482" y2="174" stroke="#111111" stroke-width="2"/>
+
+  <g>
+    <text x="86" y="294" class="display" font-size="57" letter-spacing="-2.4" fill="#111111">
+      <tspan x="86" dy="0">Chat and voice,</tspan>
+      <tspan x="86" dy="66">routed into</tspan>
+      <tspan x="86" dy="66">useful actions.</tspan>
+    </text>
+
+    <line x1="86" y1="560" x2="474" y2="560" stroke="#111111" stroke-width="1.5"/>
+    <text x="86" y="610" class="body" font-size="25" fill="#111111">
+      <tspan x="86" dy="0">A low-latency FastAPI backend</tspan>
+      <tspan x="86" dy="35">for recipes, shopping, reminders,</tspan>
+      <tspan x="86" dy="35">and real-time voice assistance.</tspan>
+    </text>
+
+    <text x="86" y="772" class="mono" font-size="16" letter-spacing="0.7" fill="#77736d">ROLE</text>
+    <text x="86" y="806" class="display" font-size="25" fill="#111111">Sole Backend + AI Developer</text>
+
+    <text x="86" y="882" class="mono" font-size="16" letter-spacing="0.7" fill="#77736d">STACK</text>
+    <text x="86" y="916" class="regular" font-size="20" fill="#111111">FastAPI / Gemini / WebSockets</text>
+    <text x="86" y="947" class="regular" font-size="20" fill="#111111">Google Cloud</text>
+  </g>
+
+  <g>
+    <text x="548" y="250" class="mono" font-size="17" letter-spacing="1" fill="#111111">REQUEST FLOW</text>
+    <line x1="548" y1="270" x2="1448" y2="270" stroke="#d8d5cf" stroke-width="1"/>
+
+    <path d="M 578 376 H 720" fill="none" stroke="#111111" stroke-width="3" marker-end="url(#arrow-black)"/>
+    <path d="M 790 376 H 890" fill="none" stroke="#111111" stroke-width="3" marker-end="url(#arrow-black)"/>
+    <circle cx="564" cy="376" r="14" fill="#ff4f16"/>
+    <circle cx="756" cy="376" r="8" fill="#111111"/>
+    <circle cx="944" cy="376" r="58" fill="#ff4f16"/>
+    <text x="564" y="326" class="mono" font-size="15" text-anchor="middle" fill="#77736d">01</text>
+    <text x="564" y="420" class="mono" font-size="17" text-anchor="middle" fill="#111111">CHAT</text>
+    <text x="564" y="445" class="regular" font-size="15" text-anchor="middle" fill="#77736d">VOICE</text>
+    <text x="756" y="326" class="mono" font-size="15" text-anchor="middle" fill="#77736d">02</text>
+    <text x="756" y="420" class="mono" font-size="17" text-anchor="middle" fill="#111111">FASTAPI</text>
+    <text x="944" y="369" class="mono" font-size="14" text-anchor="middle" fill="#111111">CLASSIFY</text>
+    <text x="944" y="391" class="regular" font-size="13" text-anchor="middle" fill="#111111">+ ROUTE</text>
+    <text x="944" y="294" class="mono" font-size="15" text-anchor="middle" fill="#77736d">03</text>
+
+    <path d="M 1002 376 H 1040 V 316 H 1138" fill="none" stroke="#111111" stroke-width="2.5" marker-end="url(#arrow-black)"/>
+    <path d="M 1002 376 H 1138" fill="none" stroke="#111111" stroke-width="2.5" marker-end="url(#arrow-black)"/>
+    <path d="M 1002 376 H 1040 V 436 H 1138" fill="none" stroke="#111111" stroke-width="2.5" marker-end="url(#arrow-black)"/>
+    <path d="M 1002 376 H 1040 V 496 H 1138" fill="none" stroke="#111111" stroke-width="2.5" marker-end="url(#arrow-black)"/>
+    <circle cx="1160" cy="316" r="8" fill="#ff4f16"/>
+    <circle cx="1160" cy="376" r="8" fill="#ff4f16"/>
+    <circle cx="1160" cy="436" r="8" fill="#ff4f16"/>
+    <circle cx="1160" cy="496" r="8" fill="#ff4f16"/>
+    <text x="1182" y="346" class="mono" font-size="16" fill="#111111">RECIPES</text>
+    <text x="1182" y="406" class="mono" font-size="16" fill="#111111">SHOPPING</text>
+    <text x="1182" y="466" class="mono" font-size="16" fill="#111111">REMINDERS</text>
+    <text x="1182" y="526" class="mono" font-size="16" fill="#111111">...</text>
+    <text x="1160" y="282" class="mono" font-size="15" text-anchor="middle" fill="#77736d">04 / FEATURE ROUTES</text>
+
+    <path d="M 1168 316 H 1324 V 376" fill="none" stroke="#d8d5cf" stroke-width="1.5"/>
+    <path d="M 1168 376 H 1324" fill="none" stroke="#d8d5cf" stroke-width="1.5"/>
+    <path d="M 1168 436 H 1324 V 376" fill="none" stroke="#d8d5cf" stroke-width="1.5"/>
+    <path d="M 1168 496 H 1324 V 376" fill="none" stroke="#d8d5cf" stroke-width="1.5"/>
+    <circle cx="1324" cy="376" r="12" fill="#111111"/>
+    <text x="1324" y="326" class="mono" font-size="15" text-anchor="middle" fill="#77736d">05</text>
+    <rect x="1278" y="411" width="106" height="46" fill="#ffffff"/>
+    <text x="1324" y="432" class="mono" font-size="16" text-anchor="middle" fill="#111111">GEMINI</text>
+    <text x="1324" y="453" class="regular" font-size="14" text-anchor="middle" fill="#77736d">+ TOOLS</text>
+
+    <path d="M 1338 376 H 1428" fill="none" stroke="#ff4f16" stroke-width="4" marker-end="url(#arrow-orange)"/>
+    <text x="1438" y="326" class="mono" font-size="15" text-anchor="end" fill="#77736d">06</text>
+    <text x="1438" y="420" class="mono" font-size="15" text-anchor="end" fill="#ff4f16">STREAMED</text>
+    <text x="1438" y="443" class="regular" font-size="14" text-anchor="end" fill="#77736d">RESPONSE</text>
+
+    <text x="548" y="568" class="mono" font-size="17" letter-spacing="1" fill="#111111">REAL-TIME VOICE PATH</text>
+    <line x1="548" y1="588" x2="1448" y2="588" stroke="#d8d5cf" stroke-width="1"/>
+
+    <path d="M 578 690 H 790" fill="none" stroke="#111111" stroke-width="3" marker-end="url(#arrow-black)"/>
+    <path d="M 830 690 H 1082" fill="none" stroke="#111111" stroke-width="3" marker-end="url(#arrow-black)"/>
+    <path d="M 1122 690 H 1370" fill="none" stroke="#ff4f16" stroke-width="4" marker-end="url(#arrow-orange)"/>
+    <circle cx="564" cy="690" r="14" fill="#ff4f16"/>
+    <circle cx="810" cy="690" r="9" fill="#111111"/>
+    <circle cx="1102" cy="690" r="9" fill="#111111"/>
+    <circle cx="1390" cy="690" r="14" fill="#ff4f16"/>
+    <text x="564" y="650" class="mono" font-size="15" text-anchor="middle" fill="#77736d">VOICE</text>
+    <text x="810" y="650" class="mono" font-size="15" text-anchor="middle" fill="#77736d">WEBSOCKET</text>
+    <text x="1102" y="650" class="mono" font-size="15" text-anchor="middle" fill="#77736d">GEMINI LIVE</text>
+    <text x="1390" y="650" class="mono" font-size="15" text-anchor="middle" fill="#77736d">AUDIO</text>
+    <text x="564" y="738" class="regular" font-size="15" text-anchor="middle" fill="#111111">input</text>
+    <text x="810" y="738" class="regular" font-size="15" text-anchor="middle" fill="#111111">session</text>
+    <text x="1102" y="738" class="regular" font-size="15" text-anchor="middle" fill="#111111">native audio</text>
+    <text x="1390" y="738" class="regular" font-size="15" text-anchor="middle" fill="#111111">bidirectional</text>
+
+    <line x1="548" y1="812" x2="1448" y2="812" stroke="#111111" stroke-width="1.5"/>
+    <text x="548" y="862" class="display" font-size="28" fill="#111111">Almost 90% lower response time.</text>
+    <text x="548" y="900" class="display" font-size="28" fill="#111111">First text in under one second.</text>
+    <text x="1448" y="886" class="regular" font-size="16" text-anchor="end" fill="#77736d">STREAMED OUTPUT / TOOL CALLING / TRANSCRIPTION</text>
+  </g>
+
+</svg>
