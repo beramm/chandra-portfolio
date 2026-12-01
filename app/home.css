@@ -36,8 +36,38 @@
 .intro-portrait {
   display: block;
   width: 100%;
-  height: auto;
+  aspect-ratio: 480 / 334;
   justify-self: end;
+  background-image: url("/bram-portrait-doodle.png");
+  background-repeat: no-repeat;
+  background-position: center 0%;
+  background-size: 100% 1000%;
+  animation: intro-blink 3.92s linear infinite;
+}
+
+/* The source frames are stacked vertically. Hold the fully open frame for
+ * 2.5s, step through the remaining nine frames at the source's 142ms cadence,
+ * hold the last blink frame once, then return to the full portrait. Keeping
+ * animation state in CSS avoids APNG delta-frame corruption after refresh. */
+@keyframes intro-blink {
+  0% {
+    background-position: center 0%;
+  }
+
+  63.775% {
+    background-position: center 0%;
+    animation-timing-function: steps(9, end);
+  }
+
+  92.755% {
+    background-position: center 100%;
+    animation-timing-function: step-end;
+  }
+
+  96.378%,
+  100% {
+    background-position: center 0%;
+  }
 }
 
 /* ---------- case row ---------- */
